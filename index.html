@@ -76,6 +76,15 @@
     padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;
     display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;
   }
+  .demo-faixa .status-nuvem{
+    display:inline-flex;align-items:center;gap:7px;font-size:.72rem;
+    font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  }
+  .demo-faixa .status-nuvem::before{
+    content:"";width:9px;height:9px;border-radius:50%;background:#F2B33D;
+    border:1.5px solid rgba(255,255,255,.85);
+  }
+  .demo-faixa .status-nuvem.on::before{background:#7BD88F}
   .demo-faixa button{
     background:transparent;color:#fff;border:1.5px dashed rgba(255,255,255,.75);
     border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.05em;
@@ -508,6 +517,7 @@
 
 <div class="demo-faixa">
   <span>Demonstração · preços de demonstração</span>
+  <span class="status-nuvem" id="statusNuvem" role="status">conectando</span>
   <button type="button" id="btnDemoTag">Simular tag de outra mesa</button>
 </div>
 
@@ -751,16 +761,18 @@
   ITENS.forEach(function(i){ porId[i.id] = i; });
 
   var CORES = ["#E94E9B", "#2E5AAC", "#2F7D4F", "#D63A2F", "#C97F16", "#7B3FA0"];
+  function novoId(prefixo){
+    return prefixo + "-" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2, 8);
+  }
   function novaPessoa(nome, especial, existentes){
     existentes = existentes || [];
-    var reais = 0, maior = 0;
+    var reais = 0;
     existentes.forEach(function(p){
       if (!p.especial) reais += 1;
-      var m = /^p(\d+)$/.exec(p.id || "");
-      if (m) maior = Math.max(maior, parseInt(m[1], 10));
     });
     return {
-      id: especial ? "mesa-toda" : "p" + (maior + 1),
+      id: especial ? "mesa-toda" : novoId("p"),
       nome: nome, especial: !!especial,
       cor: especial ? "#7B3FA0" : CORES[reais % CORES.length],
       carrinho: {}, obsItens: {}, enviado: {}, obsEnviadas: [], rodadas: 0
@@ -792,7 +804,7 @@
     var limpo = {};
     Object.keys(mapaSeguro(m)).forEach(function(id){
       var q = m[id];
-      if (porId[id] && typeof q === "number" && isFinite(q) && q > 0){
+      if (typeof q === "number" && isFinite(q) && q > 0){
         limpo[id] = Math.min(99, Math.floor(q));
       }
     });
@@ -806,7 +818,8 @@
       tela: "nome", mesa: n, ativada: false,
       pessoas: [novaPessoa("Mesa toda", true, [])],
       ativaId: "mesa-toda", comandaVista: "mesa-inteira", divisoes: {},
-      ultimoPedido: null, garcom: null, obsPedido: ""
+      ultimoPedido: null, garcom: null, obsPedido: "",
+      pedidos: [], abertaEm: null
     };
   }
   function salvoEstaAtivo(salvo){
@@ -835,7 +848,7 @@
     }).map(function(p){
       return {
         id: p.id, nome: p.nome, especial: !!p.especial,
-        cor: typeof p.cor === "string" ? p.cor : "#E94E9B",
+        cor: (typeof p.cor === "string" && /^#[0-9A-Fa-f]{6}$/.test(p.cor)) ? p.cor : "#E94E9B",
         carrinho: mapaItensSeguro(p.carrinho), obsItens: mapaSeguro(p.obsItens),
         enviado: mapaItensSeguro(p.enviado),
         obsEnviadas: Array.isArray(p.obsEnviadas)
@@ -858,8 +871,46 @@
         if (validos.length) divisoes[itemId] = validos;
       }
     });
+    var pedidos = null;
+    if (Array.isArray(salvo.pedidos)){
+      pedidos = salvo.pedidos.filter(function(pd){
+        return pd && typeof pd.itemId === "string" &&
+          typeof pd.qtd === "number" && pd.qtd > 0;
+      }).map(function(pd){
+        return {
+          id: typeof pd.id === "string" ? pd.id : novoId("ped"),
+          pessoaId: typeof pd.pessoaId === "string" ? pd.pessoaId : "mesa-toda",
+          itemId: pd.itemId,
+          nomeItem: typeof pd.nomeItem === "string" ? pd.nomeItem
+            : (porId[pd.itemId] ? porId[pd.itemId].nome : pd.itemId),
+          preco: typeof pd.preco === "number" ? pd.preco
+            : (porId[pd.itemId] ? porId[pd.itemId].preco : 0),
+          qtd: Math.min(99, Math.floor(pd.qtd)),
+          obs: typeof pd.obs === "string" ? pd.obs : "",
+          origem: pd.origem === "garcom" ? "garcom" : "cliente",
+          hora: typeof pd.hora === "string" ? pd.hora : new Date().toISOString()
+        };
+      });
+    }
+    if (!pedidos){
+      /* Comanda guardada antes da nuvem: vira pedidos para poder subir. */
+      pedidos = [];
+      pessoas.forEach(function(p){
+        Object.keys(p.enviado).forEach(function(itemId){
+          if (!porId[itemId]) return;
+          pedidos.push({
+            id: novoId("ped"), pessoaId: p.id, itemId: itemId,
+            nomeItem: porId[itemId].nome, preco: porId[itemId].preco,
+            qtd: p.enviado[itemId], obs: "", origem: "cliente",
+            hora: new Date().toISOString()
+          });
+        });
+      });
+    }
     return {
       tela: "mesa", mesa: n, ativada: true, pessoas: pessoas,
+      pedidos: pedidos,
+      abertaEm: typeof salvo.abertaEm === "string" ? salvo.abertaEm : null,
       ativaId: ids.indexOf(salvo.ativaId) !== -1 ? salvo.ativaId : reais[0].id,
       comandaVista: (salvo.comandaVista === "mesa-inteira" || ids.indexOf(salvo.comandaVista) !== -1)
         ? salvo.comandaVista : "mesa-inteira",
@@ -869,7 +920,9 @@
            valor: typeof salvo.ultimoPedido.valor === "number" ? salvo.ultimoPedido.valor : null,
            hora: salvo.ultimoPedido.hora || ""} : null,
       garcom: (salvo.garcom && typeof salvo.garcom.motivo === "string")
-        ? {motivo: salvo.garcom.motivo, hora: salvo.garcom.hora || ""} : null,
+        ? {motivo: salvo.garcom.motivo, hora: salvo.garcom.hora || "",
+           horaIso: typeof salvo.garcom.horaIso === "string" ? salvo.garcom.horaIso : null}
+        : null,
       obsPedido: typeof salvo.obsPedido === "string" ? salvo.obsPedido : ""
     };
   }
@@ -879,7 +932,324 @@
       pessoas: estado.pessoas, ativaId: estado.ativaId,
       comandaVista: estado.comandaVista, divisoes: estado.divisoes,
       ultimoPedido: estado.ultimoPedido, garcom: estado.garcom,
-      obsPedido: estado.obsPedido || ""
+      obsPedido: estado.obsPedido || "",
+      pedidos: estado.pedidos || [], abertaEm: estado.abertaEm || null
+    });
+  }
+
+  /* ----- nuvem compartilhada: cliente, garçom e gerente na mesma linha -----
+     Contrato: tabela public.estado, linha id "noite", dados =
+     {versao:1, mesas:{"01":{ativa, pessoas:[{id,nome}],
+     pedidos:[{id,pessoaId,itemId,nomeItem,preco,qtd,obs,origem,hora}],
+     chamada:{motivo,hora}|null, abertaEm}}, fechadas:[...],
+     vendasHojeBase:number}.
+     Este aplicativo lê a linha ao abrir e de 2 em 2 segundos, e escreve
+     com upsert a cada mudança da sua mesa, relendo antes para preservar
+     as outras mesas, as fechadas e os números. Sem rede, a comanda
+     continua neste aparelho e sobe quando a conexão voltar. */
+  var NUVEM_URL = "https://yzzlfvoxbtnziuexizar.supabase.co";
+  var NUVEM_CHAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6emxmdm94YnRueml1ZXhpemFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MjgzNTksImV4cCI6MjExNDAwNDM1OX0.8z1Jv75SsFjeDEGznx6876scOZo2iInUE_wdWD3QyMA";
+  var nuvem = {
+    dados: null, online: false, tentou: false, carregou: false,
+    escrevendo: false, fila: {}, hashMesa: null, mesaHashNumero: null
+  };
+  function chaveMesaNuvem(n){ return (n < 10 ? "0" : "") + n; }
+  function cabecalhosNuvem(extra){
+    var h = {apikey: NUVEM_CHAVE, Authorization: "Bearer " + NUVEM_CHAVE};
+    if (extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    return h;
+  }
+  function marcarStatusNuvem(){
+    var el = document.getElementById("statusNuvem");
+    if (!el) return;
+    el.textContent = nuvem.online ? "conectado"
+      : (nuvem.tentou ? "sem conexão" : "conectando");
+    el.classList.toggle("on", nuvem.online);
+  }
+  function dadosBase(d){
+    var base = {};
+    if (d && typeof d === "object" && !Array.isArray(d)){
+      Object.keys(d).forEach(function(k){ base[k] = d[k]; });
+    }
+    base.versao = 1;
+    if (!base.mesas || typeof base.mesas !== "object" || Array.isArray(base.mesas)){
+      base.mesas = {};
+    }
+    if (!Array.isArray(base.fechadas)) base.fechadas = [];
+    if (typeof base.vendasHojeBase !== "number") base.vendasHojeBase = 0;
+    return base;
+  }
+  function fetchComPrazo(url, opcoes){
+    if (typeof AbortController === "undefined") return fetch(url, opcoes);
+    var controle = new AbortController();
+    var timer = setTimeout(function(){ controle.abort(); }, 8000);
+    opcoes.signal = controle.signal;
+    return fetch(url, opcoes).then(function(r){
+      clearTimeout(timer);
+      return r;
+    }, function(erro){
+      clearTimeout(timer);
+      throw erro;
+    });
+  }
+  function buscarNuvem(){
+    return fetchComPrazo(NUVEM_URL + "/rest/v1/estado?id=eq.noite&select=dados", {
+      headers: cabecalhosNuvem(), cache: "no-store"
+    }).then(function(r){
+      if (!r.ok) throw new Error("nuvem " + r.status);
+      return r.json();
+    }).then(function(linhas){
+      return (linhas && linhas.length) ? linhas[0].dados : null;
+    });
+  }
+  function gravarNuvem(dados, somenteSeNaoExistir){
+    return fetchComPrazo(NUVEM_URL + "/rest/v1/estado?on_conflict=id", {
+      method: "POST", keepalive: true,
+      headers: cabecalhosNuvem({
+        "Content-Type": "application/json",
+        Prefer: "resolution=" +
+          (somenteSeNaoExistir ? "ignore-duplicates" : "merge-duplicates") +
+          ",return=representation"
+      }),
+      body: JSON.stringify({id: "noite", dados: dados})
+    }).then(function(r){
+      if (!r.ok) throw new Error("nuvem " + r.status);
+      return r.json();
+    }).then(function(linhas){
+      return (linhas && linhas.length) ? linhas[0].dados : dados;
+    });
+  }
+  function serializarMesaNuvem(){
+    return {
+      ativa: mesaAtiva(),
+      pessoas: pessoasReais().map(function(p){ return {id: p.id, nome: p.nome}; }),
+      pedidos: (estado.pedidos || []).slice(),
+      chamada: estado.garcom
+        ? {motivo: estado.garcom.motivo,
+           hora: estado.garcom.horaIso || new Date().toISOString()}
+        : null,
+      abertaEm: estado.abertaEm || null
+    };
+  }
+  function sincronizarMesa(){
+    nuvem.fila[estado.mesa] = serializarMesaNuvem();
+    processarFilaNuvem();
+  }
+  function processarFilaNuvem(){
+    if (nuvem.escrevendo) return;
+    var numeros = Object.keys(nuvem.fila);
+    if (!numeros.length) return;
+    var numero = parseInt(numeros[0], 10);
+    var snapshot = nuvem.fila[numero];
+    var snapshotJson = JSON.stringify(snapshot);
+    nuvem.escrevendo = true;
+    var gravou = false;
+    buscarNuvem().then(function(dadosRemotos){
+      var dados = dadosBase(dadosRemotos);
+      var chave = chaveMesaNuvem(numero);
+      var existente = dados.mesas[chave];
+      var mesaFinal = {};
+      if (existente && typeof existente === "object"){
+        Object.keys(existente).forEach(function(k){ mesaFinal[k] = existente[k]; });
+      }
+      Object.keys(snapshot).forEach(function(k){ mesaFinal[k] = snapshot[k]; });
+      dados.mesas[chave] = mesaFinal;
+      return gravarNuvem(dados);
+    }).then(function(dadosGravados){
+      gravou = true;
+      nuvem.dados = dadosBase(dadosGravados);
+      nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
+      if (JSON.stringify(nuvem.fila[numero]) === snapshotJson){
+        delete nuvem.fila[numero];
+      }
+      if (estado.mesa === numero){
+        nuvem.hashMesa = JSON.stringify(
+          nuvem.dados.mesas[chaveMesaNuvem(numero)] || null);
+        nuvem.mesaHashNumero = numero;
+      }
+      marcarStatusNuvem();
+    }).catch(function(){
+      nuvem.online = false; nuvem.tentou = true;
+      marcarStatusNuvem();
+    }).then(function(){
+      nuvem.escrevendo = false;
+      if (gravou && Object.keys(nuvem.fila).length) processarFilaNuvem();
+    });
+  }
+  function horaDeIso(hora){
+    if (typeof hora !== "string" || !hora) return "";
+    if (/^\d{2}:\d{2}/.test(hora)) return hora.slice(0, 5);
+    var d = new Date(hora);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+  }
+  function registrarItemRemoto(pd){
+    if (!porId[pd.itemId]){
+      porId[pd.itemId] = {
+        id: pd.itemId,
+        nome: typeof pd.nomeItem === "string" && pd.nomeItem ? pd.nomeItem : pd.itemId,
+        preco: typeof pd.preco === "number" ? pd.preco : 0,
+        estacao: "bar", desc: ""
+      };
+    }
+  }
+  /* A nuvem manda nesta mesa: o que o garçom lançou aparece aqui, e mesa
+     fechada ou desativada volta a pedir o nome na próxima aproximação.
+     O carrinho ainda não enviado de cada pessoa fica como está. */
+  function aplicarMesaRemota(mesaRemota, opcoes){
+    opcoes = opcoes || {};
+    var hash = JSON.stringify(mesaRemota || null);
+    if (!opcoes.forcar && nuvem.mesaHashNumero === estado.mesa &&
+        nuvem.hashMesa === hash) return false;
+    var eraAtiva = mesaAtiva();
+    var tinhaChamada = !!estado.garcom;
+    var pedidosAntes = {};
+    (estado.pedidos || []).forEach(function(pd){ pedidosAntes[pd.id] = true; });
+    nuvem.hashMesa = hash;
+    nuvem.mesaHashNumero = estado.mesa;
+
+    var pessoasRemotas = (mesaRemota && Array.isArray(mesaRemota.pessoas))
+      ? mesaRemota.pessoas.filter(function(p){
+          return p && typeof p.id === "string" &&
+            typeof p.nome === "string" && p.nome;
+        }) : [];
+    if (!mesaRemota || !mesaRemota.ativa || !pessoasRemotas.length){
+      var n = estado.mesa;
+      estado = estadoNovo(n);
+      var obs = document.getElementById("obsPedido");
+      if (obs) obs.value = "";
+      pintarMesa(); pintarComandas(); pintarCardapio();
+      pintarAvisos(); pintarComanda();
+      abrirAproximacao();
+      if (eraAtiva && !opcoes.silencioso){
+        toast("Conta fechada. A " + fmtMesa(n) + " foi liberada.");
+      }
+      return true;
+    }
+
+    var locais = {};
+    estado.pessoas.forEach(function(p){ locais[p.id] = p; });
+    var pessoas = pessoasRemotas.map(function(rp, idx){
+      var local = locais[rp.id];
+      return {
+        id: rp.id, nome: rp.nome, especial: false,
+        cor: local ? local.cor : CORES[idx % CORES.length],
+        carrinho: local ? local.carrinho : {},
+        obsItens: local ? local.obsItens : {},
+        enviado: {}, obsEnviadas: [],
+        rodadas: local ? local.rodadas : 0
+      };
+    });
+    var localMesaToda = locais["mesa-toda"];
+    pessoas.push({
+      id: "mesa-toda", nome: "Mesa toda", especial: true, cor: "#7B3FA0",
+      carrinho: localMesaToda ? localMesaToda.carrinho : {},
+      obsItens: localMesaToda ? localMesaToda.obsItens : {},
+      enviado: {}, obsEnviadas: [],
+      rodadas: localMesaToda ? localMesaToda.rodadas : 0
+    });
+    var porPessoa = {};
+    pessoas.forEach(function(p){ porPessoa[p.id] = p; });
+
+    var pedidos = (Array.isArray(mesaRemota.pedidos) ? mesaRemota.pedidos : [])
+      .filter(function(pd){
+        return pd && typeof pd.itemId === "string" &&
+          typeof pd.qtd === "number" && pd.qtd > 0;
+      }).map(function(pd){
+        registrarItemRemoto(pd);
+        return {
+          id: typeof pd.id === "string" ? pd.id : novoId("ped"),
+          pessoaId: typeof pd.pessoaId === "string" ? pd.pessoaId : "mesa-toda",
+          itemId: pd.itemId,
+          nomeItem: typeof pd.nomeItem === "string" && pd.nomeItem
+            ? pd.nomeItem : porId[pd.itemId].nome,
+          preco: typeof pd.preco === "number" ? pd.preco : porId[pd.itemId].preco,
+          qtd: Math.min(99, Math.floor(pd.qtd)),
+          obs: typeof pd.obs === "string" ? pd.obs : "",
+          origem: pd.origem === "garcom" ? "garcom" : "cliente",
+          hora: typeof pd.hora === "string" ? pd.hora : ""
+        };
+      });
+    var novosDoGarcom = 0;
+    pedidos.forEach(function(pd){
+      var destino = porPessoa[pd.pessoaId] || porPessoa["mesa-toda"];
+      destino.enviado[pd.itemId] = (destino.enviado[pd.itemId] || 0) + pd.qtd;
+      if (pd.obs) destino.obsEnviadas.push(pd.nomeItem + ": " + pd.obs);
+      if (pd.origem === "garcom" && !pedidosAntes[pd.id]) novosDoGarcom += 1;
+    });
+
+    estado.pessoas = pessoas;
+    estado.pedidos = pedidos;
+    estado.ativada = true;
+    estado.abertaEm = typeof mesaRemota.abertaEm === "string"
+      ? mesaRemota.abertaEm : estado.abertaEm;
+    estado.garcom = (mesaRemota.chamada &&
+        typeof mesaRemota.chamada.motivo === "string")
+      ? {motivo: mesaRemota.chamada.motivo,
+         hora: horaDeIso(mesaRemota.chamada.hora),
+         horaIso: typeof mesaRemota.chamada.hora === "string"
+           ? mesaRemota.chamada.hora : null}
+      : null;
+    if (!pessoaPorId(estado.ativaId)) estado.ativaId = pessoas[0].id;
+    var ids = pessoas.map(function(p){ return p.id; });
+    Object.keys(estado.divisoes).forEach(function(itemId){
+      estado.divisoes[itemId] = estado.divisoes[itemId].filter(function(id){
+        return ids.indexOf(id) !== -1;
+      });
+      if (!estado.divisoes[itemId].length) delete estado.divisoes[itemId];
+    });
+    if (estado.comandaVista !== "mesa-inteira" &&
+        ids.indexOf(estado.comandaVista) === -1){
+      estado.comandaVista = "mesa-inteira";
+    }
+    pintarMesa(); pintarComandas(); pintarCardapio();
+    pintarAvisos(); pintarComanda();
+    if (estado.tela === "nome") irPara("mesa");
+    else if (estado.tela === "revisar") pintarRevisao();
+    if (!opcoes.silencioso && novosDoGarcom > 0){
+      toast("Pedido lançado pelo garçom na " + fmtMesa(estado.mesa) + ".");
+    } else if (!opcoes.silencioso && tinhaChamada && !estado.garcom){
+      toast("Chamada atendida.");
+    }
+    return true;
+  }
+  function atualizarDaNuvem(){
+    if (nuvem.escrevendo) return;
+    if (Object.keys(nuvem.fila).length){ processarFilaNuvem(); return; }
+    buscarNuvem().then(function(dadosRemotos){
+      nuvem.online = true; nuvem.tentou = true;
+      marcarStatusNuvem();
+      if (!dadosRemotos){
+        /* Linha ainda não existe: cria com as mesas vazias, sem apagar
+           nada se outro aplicativo criar a linha no mesmo instante. */
+        return gravarNuvem(dadosBase(null), true).then(function(){
+          return buscarNuvem();
+        }).then(function(dadosAgora){
+          nuvem.dados = dadosBase(dadosAgora);
+          nuvem.carregou = true;
+          aplicarMesaRemota(
+            nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null,
+            {silencioso: true});
+        });
+      }
+      nuvem.dados = dadosBase(dadosRemotos);
+      nuvem.carregou = true;
+      aplicarMesaRemota(
+        nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null);
+    }).catch(function(){
+      nuvem.online = false; nuvem.tentou = true;
+      marcarStatusNuvem();
+    });
+  }
+  function iniciarNuvem(){
+    marcarStatusNuvem();
+    atualizarDaNuvem();
+    setInterval(function(){
+      if (!document.hidden) atualizarDaNuvem();
+    }, 2000);
+    window.addEventListener("online", atualizarDaNuvem);
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "visible") atualizarDaNuvem();
     });
   }
 
@@ -1000,7 +1370,11 @@
     $$(".mesa-btn").forEach(function(b){
       var n = parseInt(b.dataset.mesa,10);
       var sel = n === estado.mesa;
-      var ativaNaTag = sel ? mesaAtiva() : salvoEstaAtivo(lerMesaSalva(n));
+      var ativaNaTag = sel ? mesaAtiva()
+        : (nuvem.dados
+            ? !!(nuvem.dados.mesas[chaveMesaNuvem(n)] &&
+                 nuvem.dados.mesas[chaveMesaNuvem(n)].ativa)
+            : salvoEstaAtivo(lerMesaSalva(n)));
       b.classList.toggle("sel", sel);
       b.setAttribute("aria-pressed", sel ? "true" : "false");
       b.setAttribute("aria-label", "Simular a tag da " + fmtMesa(n) +
@@ -1058,13 +1432,13 @@
       var podeRemover = !sel && !p.especial && pessoasReais().length > 1 &&
         totalDe(p.enviado) === 0 && totalDe(p.carrinho) === 0;
       return '<div class="pessoa-card' + (sel?" sel":"") + (p.especial?" especial":"") + '"' +
-        ' role="button" tabindex="0" data-pessoa="' + p.id + '"' +
+        ' role="button" tabindex="0" data-pessoa="' + escapar(p.id) + '"' +
         ' aria-pressed="' + (sel?"true":"false") + '"' +
         ' aria-label="Pedir como ' + escapar(p.nome) + '">' +
         avatarHtml(p) +
         '<span class="quem"><strong>' + escapar(p.nome) + "</strong><small>" + escapar(metaPessoa(p)) + "</small></span>" +
         (sel ? '<span class="agora">Pedindo agora</span>' : "") +
-        (podeRemover ? '<button type="button" class="remover" data-remover="' + p.id + '">remover</button>' : "") +
+        (podeRemover ? '<button type="button" class="remover" data-remover="' + escapar(p.id) + '">remover</button>' : "") +
         "</div>";
     }).join("");
     $$("[data-pessoa]", lista).forEach(function(card){
@@ -1091,7 +1465,7 @@
       var sel = p.id === estado.ativaId;
       var noCarrinho = totalDe(p.carrinho);
       return '<button type="button" class="chip-comanda' + (sel?" sel":"") + (p.especial?" especial":"") + '"' +
-        ' data-chip="' + p.id + '" aria-pressed="' + (sel?"true":"false") + '">' +
+        ' data-chip="' + escapar(p.id) + '" aria-pressed="' + (sel?"true":"false") + '">' +
         avatarHtml(p) + escapar(p.nome) +
         (noCarrinho > 0 ? '<span class="badge">' + noCarrinho + "</span>" : "") +
         "</button>";
@@ -1125,6 +1499,7 @@
     estado.pessoas.splice(estado.pessoas.length - 1, 0, p);
     estado.ativada = true;
     estado.ativaId = p.id;
+    if (!estado.abertaEm) estado.abertaEm = new Date().toISOString();
     $("#inputMeuNome").value = "";
     pintarMesa();
     pintarComandas();
@@ -1132,6 +1507,7 @@
     pintarAvisos();
     pintarComanda();
     irPara("mesa");
+    sincronizarMesa();
     return p;
   }
   /* Só para a demonstração repetir a primeira aproximação: volta a
@@ -1152,6 +1528,7 @@
     pintarComanda();
     fecharFolha("#veuDemo");
     abrirAproximacao();
+    sincronizarMesa();
     toast(fmtMesa(n) + " desativada.");
   }
 
@@ -1168,6 +1545,7 @@
     estado.ativaId = p.id;
     pintarComandas();
     pintarCardapio();
+    sincronizarMesa();
     toast(p.nome + " entrou na " + fmtMesa(estado.mesa) + ".");
     return p;
   }
@@ -1182,6 +1560,7 @@
     if (estado.comandaVista === id) estado.comandaVista = "mesa-inteira";
     pintarComandas();
     pintarCardapio();
+    sincronizarMesa();
     toast(p.nome + " saiu da mesa.");
   }
 
@@ -1194,15 +1573,15 @@
       card.id = "item-" + item.id;
       var selo = item.selo ? '<span class="selo ' + (item.seloClasse||"") + '">' + item.selo + "</span>" : "";
       card.innerHTML =
-        '<div class="item-topo"><h3>' + item.nome + "</h3>" + selo + "</div>" +
-        '<p class="desc">' + item.desc + "</p>" +
+        '<div class="item-topo"><h3>' + escapar(item.nome) + "</h3>" + selo + "</div>" +
+        '<p class="desc">' + escapar(item.desc) + "</p>" +
         '<div class="item-rodape"><span class="preco-item">' + dinheiro(item.preco) + "</span>" +
         '<span class="subtotal-item"></span><div class="passo-qtd">' +
-          '<button type="button" class="menos" aria-label="Tirar um ' + item.nome + '">−</button>' +
+          '<button type="button" class="menos" aria-label="Tirar um ' + escapar(item.nome) + '">−</button>' +
           '<span class="qtd" aria-live="polite">0</span>' +
-          '<button type="button" class="mais" aria-label="Adicionar um ' + item.nome + '">+</button>' +
+          '<button type="button" class="mais" aria-label="Adicionar um ' + escapar(item.nome) + '">+</button>' +
         "</div></div>" +
-        '<div class="obs-item"><input type="text" maxlength="80" placeholder="Observação deste item, se quiser" aria-label="Observação de ' + item.nome + '"></div>';
+        '<div class="obs-item"><input type="text" maxlength="80" placeholder="Observação deste item, se quiser" aria-label="Observação de ' + escapar(item.nome) + '"></div>';
       card.querySelector(".mais").addEventListener("click", function(){ mudarQtd(item.id, 1); });
       card.querySelector(".menos").addEventListener("click", function(){ mudarQtd(item.id, -1); });
       card.querySelector(".obs-item input").addEventListener("input", function(ev){
@@ -1257,14 +1636,14 @@
     var linhas = ITENS.filter(function(i){ return (p.carrinho[i.id]||0) > 0; });
     $("#revLinhas").innerHTML = linhas.length ? linhas.map(function(item){
       var obs = (p.obsItens[item.id] || "").trim();
-      return '<div class="linha-rev"><span class="nome">' + item.nome +
+      return '<div class="linha-rev"><span class="nome">' + escapar(item.nome) +
         "<small>" + dinheiro(item.preco) + " cada" +
         (obs ? " · " + escapar(obs) : "") + "</small></span>" +
         '<span class="preco-linha">' + dinheiro(item.preco * p.carrinho[item.id]) + "</span>" +
         '<div class="passo-qtd">' +
-          '<button type="button" data-rev-menos="' + item.id + '" aria-label="Tirar um ' + item.nome + '">−</button>' +
+          '<button type="button" data-rev-menos="' + escapar(item.id) + '" aria-label="Tirar um ' + escapar(item.nome) + '">−</button>' +
           '<span class="qtd">' + p.carrinho[item.id] + "</span>" +
-          '<button type="button" class="mais" data-rev-mais="' + item.id + '" aria-label="Adicionar um ' + item.nome + '">+</button>' +
+          '<button type="button" class="mais" data-rev-mais="' + escapar(item.id) + '" aria-label="Adicionar um ' + escapar(item.nome) + '">+</button>' +
         "</div></div>";
     }).join("") : '<p class="vazio">Nenhum item no pedido.</p>';
     $$("[data-rev-mais]").forEach(function(b){
@@ -1285,12 +1664,25 @@
     var p = ativa();
     var itens = totalDe(p.carrinho);
     if (itens === 0) return;
+    var obsGeral = $("#obsPedido").value.trim();
+    var agoraIso = new Date().toISOString();
+    var primeiro = true;
     Object.keys(p.carrinho).forEach(function(id){
       p.enviado[id] = (p.enviado[id]||0) + p.carrinho[id];
       var obs = (p.obsItens[id] || "").trim();
       if (obs) p.obsEnviadas.push(porId[id].nome + ": " + obs);
+      var obsDoPedido = obs;
+      if (obsGeral && primeiro){
+        obsDoPedido = obs ? obs + "; " + obsGeral : obsGeral;
+      }
+      primeiro = false;
+      estado.pedidos.push({
+        id: novoId("ped"), pessoaId: p.id, itemId: id,
+        nomeItem: porId[id].nome, preco: porId[id].preco,
+        qtd: p.carrinho[id], obs: obsDoPedido,
+        origem: "cliente", hora: agoraIso
+      });
     });
-    var obsGeral = $("#obsPedido").value.trim();
     if (obsGeral) p.obsEnviadas.push(obsGeral);
     p.rodadas += 1;
     var valorPedido = valorDe(p.carrinho);
@@ -1303,6 +1695,7 @@
     pintarComandas();
     pintarMesa();
     pintarAvisos();
+    sincronizarMesa();
     irPara("mesa");
     var carimbo = $(".carimbo-mini");
     carimbo.style.animation = "none";
@@ -1339,10 +1732,17 @@
     return n.toFixed(2).replace(/0$/, "").replace(".", ",");
   }
   function linhasItens(mapa, rotuloQtd, valorItem){
-    return ITENS.filter(function(i){ return (mapa[i.id]||0) > 0; }).map(function(item){
+    var lista = ITENS.filter(function(i){ return (mapa[i.id]||0) > 0; });
+    Object.keys(mapa).forEach(function(id){
+      if ((mapa[id]||0) > 0 && porId[id] &&
+          !ITENS.some(function(i){ return i.id === id; })){
+        lista.push(porId[id]);
+      }
+    });
+    return lista.map(function(item){
       var valor = valorItem ? valorItem(item) : item.preco * mapa[item.id];
       return "<li><span class=\"q\">" + (rotuloQtd ? rotuloQtd(item) : mapa[item.id] + "x") +
-        "</span><span>" + item.nome +
+        "</span><span>" + escapar(item.nome) +
         " <small>" + dinheiro(item.preco) + " cada</small></span>" +
         '<span class="valor">' + dinheiro(valor) + "</span></li>";
     }).join("");
@@ -1375,7 +1775,7 @@
       var avatar = o.pessoa ? avatarHtml(o.pessoa)
         : '<span class="avatar" style="background:#2E2118" aria-hidden="true">*</span>';
       return '<button type="button" class="opcao-comanda' + (sel?" sel":"") + (o.especial?" especial":"") + '"' +
-        ' data-vista="' + o.id + '" aria-pressed="' + (sel?"true":"false") + '">' +
+        ' data-vista="' + escapar(o.id) + '" aria-pressed="' + (sel?"true":"false") + '">' +
         avatar +
         '<span class="quem"><strong>' + escapar(o.nome) + "</strong><small>" + escapar(o.sub) + "</small></span>" +
         '<span class="badge">' + o.itens + "</span></button>";
@@ -1403,13 +1803,13 @@
           var qtd = mt.enviado[item.id];
           var participantes = participantesDe(item.id);
           return '<article class="item-dividir"><div class="topo">' +
-            '<span class="qtd-tag">' + qtd + "x</span><strong>" + item.nome + "</strong>" +
+            '<span class="qtd-tag">' + qtd + "x</span><strong>" + escapar(item.nome) + "</strong>" +
             '<span class="qtd-tag">' + dinheiro(item.preco * qtd) + "</span></div>" +
             '<p class="entre-rotulo">Dividir entre</p><div class="toggles-pessoas">' +
             pessoasReais().map(function(p){
               var dentro = participantes.indexOf(p.id) !== -1;
               return '<button type="button" class="toggle-pessoa' + (dentro?" dentro":"") + '"' +
-                ' data-toggle-item="' + item.id + '" data-toggle-pessoa="' + p.id + '"' +
+                ' data-toggle-item="' + escapar(item.id) + '" data-toggle-pessoa="' + escapar(p.id) + '"' +
                 ' aria-pressed="' + (dentro?"true":"false") + '">' +
                 avatarHtml(p) + escapar(p.nome) + "</button>";
             }).join("") + "</div>" +
@@ -1506,9 +1906,11 @@
 
   /* ----- chamar garçom ----- */
   function chamarGarcom(motivo){
-    estado.garcom = {motivo: motivo, hora: horaAgora()};
+    estado.garcom = {motivo: motivo, hora: horaAgora(),
+      horaIso: new Date().toISOString()};
     fecharFolha("#veuGarcom");
     pintarAvisos();
+    sincronizarMesa();
     if (estado.tela !== "mesa") irPara("mesa");
     toast("Garçom chamado na " + fmtMesa(estado.mesa) + ": " + motivo.toLowerCase() + ".");
   }
@@ -1537,6 +1939,12 @@
     pintarAvisos();
     pintarComanda();
     abrirAproximacao();
+    if (nuvem.carregou && !nuvem.fila[n]){
+      aplicarMesaRemota(
+        (nuvem.dados && nuvem.dados.mesas[chaveMesaNuvem(n)]) || null,
+        {silencioso: true});
+    }
+    atualizarDaNuvem();
   }
 
   function montarGradeDemo(){
@@ -1570,6 +1978,7 @@
   pintarAvisos();
   pintarComanda();
   abrirAproximacao();
+  iniciarNuvem();
 
   $("#btnAbrirComanda").addEventListener("click", function(){
     ativarMesa($("#inputMeuNome").value);
@@ -1603,6 +2012,7 @@
   $("#btnGarcomVeio").addEventListener("click", function(){
     estado.garcom = null;
     pintarAvisos();
+    sincronizarMesa();
   });
 
   $("#btnAddPessoa").addEventListener("click", function(){
