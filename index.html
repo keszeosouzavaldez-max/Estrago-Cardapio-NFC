@@ -37,90 +37,53 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Titan+One&display=swap" rel="stylesheet">
 <style>
   :root{
-    --papel:#F7F0E6;
-    --papel-claro:#FFFDF7;
-    --rosa:#E94E9B;
-    --rosa-claro:#FBDCEC;
-    --roxo:#7B3FA0;
-    --azul:#2E5AAC;
-    --azul-claro:#DCE7F7;
-    --vermelho:#D63A2F;
-    --verde:#2F7D4F;
-    --laranja:#C97F16;
-    --tinta:#2E2118;
-    --sombra:5px 5px 0 var(--azul);
-    --raio:16px;
+    --papel:#F7F0E6; --papel-claro:#FFFDF7;
+    --rosa:#E94E9B; --rosa-claro:#FBDCEC;
+    --roxo:#7B3FA0; --azul:#2E5AAC; --azul-claro:#DCE7F7;
+    --vermelho:#D63A2F; --verde:#2F7D4F;
+    --tinta:#2E2118; --sombra:5px 5px 0 var(--azul); --raio:16px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0;
-    background:var(--papel);
+    margin:0; background:var(--papel);
     background-image:radial-gradient(rgba(46,33,24,.055) 1px, transparent 1.4px);
-    background-size:22px 22px;
-    color:var(--tinta);
+    background-size:22px 22px; color:var(--tinta);
     font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-    font-size:16px;
-    line-height:1.45;
+    font-size:16px; line-height:1.45;
     padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
   }
   button,input,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
-  button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
+  button:focus-visible,input:focus-visible,textarea:focus-visible{
     outline:3px solid var(--azul);outline-offset:2px;
   }
   .wrap{max-width:1080px;margin:0 auto;padding:0 16px 120px}
 
-  /* Faixa de demonstração */
   .demo-faixa{
     background:var(--azul);color:#fff;text-align:center;
-    font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-    padding:9px 14px;
-    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;
+    font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;
   }
-  .demo-faixa strong{color:#FFD9EC}
   .demo-faixa button{
     background:transparent;color:#fff;border:1.5px dashed rgba(255,255,255,.75);
-    border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.05em;
+    border-radius:999px;font-size:.7rem;font-weight:800;letter-spacing:.05em;
     text-transform:uppercase;padding:5px 12px;min-height:32px;
   }
-  .demo-faixa button:active{transform:translate(1px,1px)}
 
-  /* Topo */
-  header.topo{
-    display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
-    padding:18px 0 6px;
-  }
+  header.topo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 0 6px}
   .assinatura{
     font-family:"Titan One",system-ui,sans-serif;
     font-size:clamp(1.35rem,5vw,1.9rem);letter-spacing:.02em;color:var(--rosa);
-    text-shadow:2px 2px 0 var(--azul-claro);
-    margin:0;line-height:1;
+    text-shadow:2px 2px 0 var(--azul-claro);margin:0;line-height:1;
   }
   .assinatura .estrela{color:var(--roxo)}
   .endereco{font-size:.85rem;font-weight:600;color:#5c4a3a;margin:2px 0 0}
   .mesa-chip{
-    margin-left:auto;display:flex;align-items:center;gap:8px;
-    background:var(--papel-claro);border:2px solid var(--tinta);border-radius:999px;
-    padding:8px 16px;font-weight:800;font-size:.92rem;
+    margin-left:auto;background:var(--papel-claro);border:2px solid var(--tinta);
+    border-radius:999px;padding:8px 18px;font-weight:800;font-size:.95rem;
     box-shadow:3px 3px 0 var(--rosa);
   }
-  .mesa-chip small{font-weight:700;color:#8a7460;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
-
-  /* Etapas */
-  .etapas{display:flex;gap:6px;margin:16px 0 22px;flex-wrap:wrap}
-  .etapa{
-    flex:1 1 0;min-width:66px;text-align:center;
-    border:2px solid var(--tinta);border-radius:12px;background:var(--papel-claro);
-    padding:8px 4px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
-    color:#7a6753;
-  }
-  .etapa .num{
-    display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
-    border:2px solid currentColor;margin-right:5px;font-size:.75rem;vertical-align:-6px;
-  }
-  .etapa.ativa{background:var(--rosa);color:#fff;box-shadow:3px 3px 0 var(--azul)}
-  .etapa.feita{background:var(--azul-claro);color:var(--azul)}
 
   .tela{display:none}
   .tela.aberta{display:block;animation:entra .28s ease both}
@@ -130,31 +93,33 @@
     height:16px;border:2px solid var(--tinta);border-radius:4px;
     background:repeating-conic-gradient(var(--vermelho) 0% 25%, #fff 0% 50%) 0 0/16px 16px;
   }
+  .secao-titulo{
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(1.35rem,5.5vw,2rem);line-height:1.05;margin:0 0 6px;
+  }
+  .campo-rotulo{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;margin:22px 0 10px;position:relative}
+  input[type="text"],textarea{
+    width:100%;border:2px solid var(--tinta);border-radius:12px;background:#fff;
+    padding:13px 14px;font-size:1rem;position:relative;
+  }
+  input::placeholder,textarea::placeholder{color:#9a8570}
 
-  /* Tela de chegada */
+  /* Tela inicial da mesa */
   .chegada{
-    position:relative;overflow:hidden;
-    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:22px;
-    box-shadow:var(--sombra);padding:26px 20px 22px;margin-top:4px;
+    position:relative;overflow:hidden;background:var(--papel-claro);
+    border:2.5px solid var(--tinta);border-radius:22px;
+    box-shadow:var(--sombra);padding:26px 20px 22px;margin-top:14px;
   }
   .sol{
     position:absolute;top:-150px;right:-110px;width:340px;height:340px;border-radius:50%;
     background:repeating-conic-gradient(from 0deg, rgba(233,78,155,.20) 0deg 9deg, rgba(233,78,155,0) 9deg 18deg);
     pointer-events:none;
   }
-  .nfc-linha{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--azul);
-    text-transform:uppercase;letter-spacing:.07em;font-size:.8rem;position:relative}
-  .nfc-linha svg{flex:none}
   .frase{
     font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
-    font-size:clamp(2.1rem,9vw,4rem);line-height:.98;margin:12px 0 8px;position:relative;
+    font-size:clamp(2.1rem,9vw,4rem);line-height:.98;margin:4px 0 18px;position:relative;
   }
   .frase .r{color:var(--rosa)} .frase .x{color:var(--roxo)} .frase .a{color:var(--azul)}
-  .chegada p.lead{max-width:36rem;font-size:1.02rem;margin:0 0 20px;position:relative}
-  .campo-rotulo{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;margin:20px 0 8px;position:relative}
-  .campo-ajuda{font-size:.9rem;color:#6b5744;margin:-2px 0 10px;position:relative;max-width:36rem}
-
-  /* Mesa fixa, vinda da tag */
   .mesa-fixa{
     position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;
     border:2.5px solid var(--tinta);border-radius:18px;background:var(--azul-claro);
@@ -164,26 +129,43 @@
     font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
     font-size:clamp(1.7rem,7vw,2.4rem);line-height:1;color:var(--azul);
   }
-  .mesa-fixa .explica{flex:1;min-width:200px;font-size:.94rem;font-weight:600;color:#3d4a63}
-  .mesa-fixa .explica strong{color:var(--azul)}
-  .mesa-fixa .selo-tag{
-    flex:none;border:2px solid var(--verde);color:var(--verde);border-radius:999px;
-    font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
-    padding:5px 12px;background:#fff;transform:rotate(-2deg);
+  .mesa-fixa .total{margin-left:auto;font-weight:800;color:#3d4a63;font-size:.95rem}
+
+  .aviso{
+    display:none;position:relative;margin-top:16px;border:2.5px solid var(--tinta);
+    border-radius:16px;padding:14px 16px;font-weight:800;
+    align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .aviso.aberto{display:flex;animation:entra .3s ease both}
+  .aviso.pedido{background:#EAF4ED;box-shadow:4px 4px 0 var(--verde)}
+  .aviso.garcom{background:#FFF3D6;box-shadow:4px 4px 0 #C97F16}
+  .aviso .texto{flex:1;min-width:190px}
+  .aviso .texto small{display:block;font-weight:700;color:#6b5744}
+  .aviso button{
+    flex:none;border:2px solid var(--tinta);border-radius:11px;background:#fff;
+    font-weight:800;font-size:.88rem;padding:10px 16px;min-height:46px;
+  }
+  .carimbo-mini{
+    flex:none;border:3px solid var(--verde);color:var(--verde);border-radius:10px;
+    padding:6px 14px;transform:rotate(-3deg);background:rgba(255,253,247,.9);
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;font-size:1rem;
+    animation:carimba .55s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes carimba{
+    0%{opacity:0;transform:rotate(-3deg) scale(2)}
+    60%{opacity:1;transform:rotate(-3deg) scale(.94)}
+    100%{opacity:1;transform:rotate(-3deg) scale(1)}
   }
 
-  /* Ramificações: comandas por pessoa na mesma mesa */
   .lista-comandas{display:grid;gap:10px;position:relative}
   @media (min-width:760px){.lista-comandas{grid-template-columns:1fr 1fr}}
   .pessoa-card{
     display:flex;flex-wrap:wrap;align-items:center;gap:12px;text-align:left;width:100%;
-    background:#fff;border:2.5px solid var(--tinta);border-radius:16px;padding:13px 15px;
-    min-height:66px;
+    background:#fff;border:2.5px solid var(--tinta);border-radius:16px;padding:13px 15px;min-height:66px;
   }
   .pessoa-card.sel{box-shadow:4px 4px 0 var(--rosa);background:var(--rosa-claro)}
   .pessoa-card.especial{border-style:dashed}
   .pessoa-card.especial.sel{box-shadow:4px 4px 0 var(--roxo);background:#EFE3F7}
-  .pessoa-card.fechada{opacity:.62}
   .avatar{
     flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--tinta);
     display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.15rem;
@@ -205,16 +187,10 @@
   .add-pessoa-linha input{flex:1;min-width:190px}
   .add-pessoa-linha button{
     flex:none;background:var(--azul);color:#fff;border:2.5px solid var(--tinta);
-    border-radius:12px;font-weight:800;padding:12px 18px;min-height:52px;
-    box-shadow:3px 3px 0 var(--rosa);
+    border-radius:12px;font-weight:800;padding:12px 18px;min-height:52px;box-shadow:3px 3px 0 var(--rosa);
   }
   .add-pessoa-linha button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--rosa)}
 
-  input[type="text"],textarea{
-    width:100%;border:2px solid var(--tinta);border-radius:12px;background:#fff;
-    padding:13px 14px;font-size:1rem;position:relative;
-  }
-  input::placeholder,textarea::placeholder{color:#9a8570}
   .botao-grande{
     display:block;width:100%;margin-top:22px;position:relative;
     background:var(--rosa);color:#fff;border:2.5px solid var(--tinta);border-radius:16px;
@@ -224,17 +200,37 @@
   }
   .botao-grande:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--azul)}
   .botao-grande:disabled{background:#CBBBA6;box-shadow:5px 5px 0 #A08B74;cursor:not-allowed}
-  .nota-demo{font-size:.86rem;color:#6b5744;margin:12px 2px 0;position:relative}
-
-  .secao-titulo{
-    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
-    font-size:clamp(1.35rem,5.5vw,2rem);line-height:1.05;margin:0 0 6px;
+  .acoes-mesa{display:grid;gap:12px;margin-top:14px;position:relative}
+  @media (min-width:640px){.acoes-mesa{grid-template-columns:1fr 1fr}}
+  .acao-mesa{
+    display:flex;align-items:center;gap:12px;text-align:left;
+    border:2.5px solid var(--tinta);border-radius:16px;padding:16px;min-height:72px;
+    background:#fff;font-weight:800;font-size:1.05rem;
   }
+  .acao-mesa .icone{
+    flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--tinta);
+    display:grid;place-items:center;color:#fff;
+  }
+  .acao-mesa.ver{box-shadow:4px 4px 0 var(--azul)}
+  .acao-mesa.ver .icone{background:var(--azul)}
+  .acao-mesa.chamar{box-shadow:4px 4px 0 #C97F16}
+  .acao-mesa.chamar .icone{background:#C97F16}
+  .acao-mesa small{display:block;font-weight:700;color:#6b5744;font-size:.85rem}
+  .acao-mesa .badge{
+    margin-left:auto;flex:none;background:var(--tinta);color:var(--papel);
+    border-radius:999px;font-size:.8rem;font-weight:800;padding:4px 11px;
+  }
+  .acao-mesa:active{transform:translate(2px,2px)}
 
-  /* Alternador de comandas no cardápio */
+  /* Cardápio */
+  .voltar-mesa{
+    display:inline-flex;align-items:center;gap:8px;margin-top:14px;
+    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:999px;
+    font-weight:800;padding:10px 18px;min-height:48px;box-shadow:3px 3px 0 var(--rosa);
+  }
   .pedindo-como{
     border:2.5px solid var(--tinta);border-radius:18px;background:var(--papel-claro);
-    box-shadow:4px 4px 0 var(--rosa-claro);padding:14px 16px;margin-bottom:14px;
+    box-shadow:4px 4px 0 var(--rosa-claro);padding:14px 16px;margin:14px 0;
   }
   .pedindo-como .rotulo{
     font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
@@ -243,28 +239,20 @@
   .pedindo-como .rotulo strong{color:var(--rosa)}
   .chips-comandas{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .chip-comanda{
-    display:inline-flex;align-items:center;gap:8px;
-    border:2px solid var(--tinta);border-radius:999px;background:#fff;
-    font-weight:800;font-size:.92rem;padding:6px 14px 6px 7px;min-height:46px;
+    display:inline-flex;align-items:center;gap:8px;border:2px solid var(--tinta);
+    border-radius:999px;background:#fff;font-weight:800;font-size:.92rem;
+    padding:6px 14px 6px 7px;min-height:46px;
   }
   .chip-comanda .avatar{width:30px;height:30px;font-size:.85rem;border-width:1.5px}
   .chip-comanda.sel{background:var(--rosa);color:#fff;box-shadow:3px 3px 0 var(--azul)}
   .chip-comanda.especial{border-style:dashed}
   .chip-comanda.especial.sel{background:var(--roxo)}
-  .chip-comanda.fechada{opacity:.55}
-  .chip-comanda .badge{
-    background:var(--tinta);color:var(--papel);border-radius:999px;
-    font-size:.72rem;font-weight:800;padding:2px 8px;
-  }
+  .chip-comanda .badge{background:var(--tinta);color:var(--papel);border-radius:999px;font-size:.72rem;font-weight:800;padding:2px 8px}
   .chip-comanda.sel .badge{background:#fff;color:var(--tinta)}
-  .chip-comanda .fechada-tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#8a7460}
-  .chip-comanda.sel .fechada-tag{color:#FFD9EC}
   .chip-add{
     border:2px dashed var(--azul);border-radius:999px;background:var(--azul-claro);
     color:var(--azul);font-weight:800;font-size:.92rem;padding:10px 16px;min-height:46px;
   }
-
-  /* Cardápio */
   .abas{
     position:sticky;top:0;z-index:20;display:flex;gap:8px;
     padding:10px 0;background:linear-gradient(var(--papel) 82%, transparent);
@@ -283,7 +271,6 @@
   }
   .categoria.comecar h2{color:var(--rosa)}
   .categoria.consertar h2{color:var(--azul)}
-  .categoria .sub{margin:0 0 4px;font-weight:600;color:#6b5744}
   .itens{display:grid;gap:12px;margin-top:16px}
   @media (min-width:820px){.itens{grid-template-columns:1fr 1fr}}
   .item{
@@ -300,10 +287,8 @@
   }
   .selo.azul{background:var(--azul-claro)}
   .selo.verde{background:#D9EDDF}
-  .selo.roxo{background:#EFE3F7}
   .item .desc{margin:0;font-size:.92rem;color:#57463a}
   .item-rodape{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px}
-  .preco{font-size:.82rem;font-weight:700;color:#8a7460;text-transform:uppercase;letter-spacing:.04em}
   .passo-qtd{margin-left:auto;display:flex;align-items:center;gap:4px}
   .passo-qtd button{
     width:44px;height:44px;border-radius:50%;border:2px solid var(--tinta);
@@ -317,7 +302,6 @@
   .item.com-qtd .obs-item{display:block}
   .obs-item input{padding:10px 12px;font-size:.92rem;border-width:1.5px}
 
-  /* Barra inferior do pedido */
   .barra-pedido{
     position:fixed;left:50%;transform:translateX(-50%);
     bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);
@@ -335,23 +319,15 @@
   }
   .barra-pedido button:disabled{background:#6b5744;border-color:#6b5744;cursor:not-allowed}
 
-  /* Revisão, comanda de papel */
+  /* Revisão */
   .comanda{
     background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:6px;
-    box-shadow:var(--sombra);padding:22px 20px 18px;max-width:640px;margin:0 auto;
-    position:relative;
+    box-shadow:var(--sombra);padding:22px 20px 18px;max-width:640px;margin:16px auto 0;position:relative;
   }
   .comanda .cabeca{text-align:center;border-bottom:2px dashed #C9B49C;padding-bottom:12px}
   .comanda .cabeca .assinatura{font-size:1.3rem}
   .comanda .cabeca p{margin:4px 0 0;font-weight:700;font-size:.92rem}
-  .grupo-rev{margin-top:16px}
-  .grupo-rev h3{margin:0 0 8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em}
-  .grupo-rev.bar h3{color:var(--rosa)}
-  .grupo-rev.cozinha h3{color:var(--azul)}
-  .linha-rev{
-    display:flex;align-items:center;gap:10px;padding:9px 0;
-    border-bottom:1.5px dotted #D8C6B2;
-  }
+  .linha-rev{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dotted #D8C6B2}
   .linha-rev .nome{flex:1;font-weight:700}
   .linha-rev .nome small{display:block;font-weight:600;color:#8a7460;font-size:.82rem}
   .linha-rev .passo-qtd button{width:38px;height:38px;font-size:1.1rem}
@@ -361,145 +337,53 @@
     background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:16px;
     font-weight:800;padding:14px;min-height:54px;font-size:1rem;width:100%;
   }
-  .botao-voltar:disabled{opacity:.5;cursor:not-allowed}
 
-  /* Confirmação e outro lado */
-  .confirmacao{text-align:center;padding:8px 0 4px;position:relative}
-  .carimbo{
-    display:inline-block;border:4px solid var(--verde);color:var(--verde);
-    border-radius:14px;padding:10px 22px;transform:rotate(-4deg);
-    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
-    font-size:clamp(1.3rem,6vw,2rem);line-height:1.05;background:rgba(255,253,247,.85);
-    animation:carimba .55s cubic-bezier(.2,1.6,.4,1) both;
+  /* Ver comanda */
+  .opcoes-comanda{display:grid;gap:10px;margin-top:16px}
+  @media (min-width:760px){.opcoes-comanda{grid-template-columns:1fr 1fr}}
+  .opcao-comanda{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    background:#fff;border:2.5px solid var(--tinta);border-radius:16px;
+    padding:13px 15px;min-height:66px;font-weight:800;
   }
-  @keyframes carimba{
-    0%{opacity:0;transform:rotate(-4deg) scale(2.1)}
-    60%{opacity:1;transform:rotate(-4deg) scale(.94)}
-    100%{opacity:1;transform:rotate(-4deg) scale(1)}
+  .opcao-comanda.sel{box-shadow:4px 4px 0 var(--azul);background:var(--azul-claro)}
+  .opcao-comanda.especial{border-style:dashed}
+  .opcao-comanda.especial.sel{box-shadow:4px 4px 0 var(--roxo);background:#EFE3F7}
+  .opcao-comanda .quem{flex:1;min-width:120px}
+  .opcao-comanda .quem strong{display:block;overflow-wrap:anywhere}
+  .opcao-comanda .quem small{color:#6b5744;font-weight:600;font-size:.84rem}
+  .opcao-comanda .badge{
+    flex:none;background:var(--tinta);color:var(--papel);border-radius:999px;
+    font-size:.78rem;font-weight:800;padding:4px 11px;
   }
-  .confirmacao p{max-width:34rem;margin:16px auto 0;font-size:1rem}
-  .confirmacao .detalhe{font-weight:800}
-  .outro-lado{margin-top:30px}
-  .outro-lado .intro{color:#57463a;max-width:40rem;margin:4px 0 0}
-  .bilhetes{display:grid;gap:16px;margin-top:18px}
-  @media (min-width:820px){.bilhetes{grid-template-columns:1fr 1fr}}
-  .bilhete{
-    background:#fff;border:2.5px solid var(--tinta);border-radius:8px;padding:18px;
-    animation:sai .5s ease both;position:relative;overflow:hidden;
+  .detalhe-comanda{max-width:760px;margin:22px auto 0}
+  .grupo-comanda{
+    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:var(--raio);
+    padding:16px;margin-bottom:12px;
   }
-  .bilhete.bar{box-shadow:5px 5px 0 var(--rosa)}
-  .bilhete.cozinha{box-shadow:5px 5px 0 var(--azul);animation-delay:.15s}
-  @keyframes sai{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
-  .bilhete .faixa{
-    margin:-18px -18px 14px;padding:10px 18px;color:#fff;
-    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  .grupo-comanda.especial{border-style:dashed;box-shadow:4px 4px 0 var(--roxo)}
+  .grupo-comanda .topo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+  .grupo-comanda .topo strong{font-size:1.08rem;flex:1;min-width:140px;overflow-wrap:anywhere}
+  .grupo-comanda .total-tag{background:var(--tinta);color:var(--papel);border-radius:999px;font-weight:800;font-size:.85rem;padding:6px 14px}
+  .grupo-comanda ul{list-style:none;margin:12px 0 0;padding:0}
+  .grupo-comanda li{
+    display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;
+    padding:7px 0;border-bottom:1.5px dotted #D8C6B2;font-weight:700;
   }
-  .bilhete.bar .faixa{background:var(--rosa)}
-  .bilhete.cozinha .faixa{background:var(--azul)}
-  .bilhete .faixa h3{
-    margin:0;font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
-    font-size:1.35rem;letter-spacing:.02em;
+  .grupo-comanda li .q{
+    flex:none;min-width:44px;text-align:center;border:2px solid var(--tinta);
+    border-radius:8px;background:#fff;padding:2px 6px;font-size:.88rem;
   }
-  .bilhete .faixa span{font-weight:700;font-size:.88rem}
-  .grupo-bilhete{margin-top:12px}
-  .grupo-bilhete:first-child{margin-top:0}
-  .grupo-bilhete .quem-bilhete{
-    display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem;
-    text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;
-  }
-  .grupo-bilhete .ponto{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--tinta)}
-  .bilhete ul{list-style:none;margin:0;padding:0}
-  .bilhete li{
-    display:flex;gap:10px;padding:8px 0;border-bottom:1.5px dotted #D8C6B2;font-weight:700;
-  }
-  .bilhete li .q{
-    flex:none;min-width:34px;height:26px;display:grid;place-items:center;
-    border:2px solid var(--tinta);border-radius:8px;background:var(--papel);font-size:.9rem;
-  }
-  .status-linha{margin-top:16px}
-  .status-linha .rotulo{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a7460;margin-bottom:7px}
-  .status-btns{display:flex;gap:6px}
-  .status-btns button{
-    flex:1;border:2px solid var(--tinta);border-radius:11px;background:var(--papel);
-    font-weight:800;font-size:.86rem;padding:10px 4px;min-height:46px;color:#7a6753;
-  }
-  .status-btns button.ativo-preparando{background:#F6C453;color:var(--tinta)}
-  .status-btns button.ativo-pronto{background:var(--verde);color:#fff}
-  .status-btns button.ativo-entregue{background:var(--tinta);color:var(--papel)}
+  .grupo-comanda li small{color:#8a7460;font-weight:700}
+  .grupo-comanda .obs{margin:10px 0 0;font-size:.92rem;color:#57463a;font-weight:600}
 
-  /* Caixa com fechamento por pessoa */
-  .caixa{
-    margin-top:16px;background:var(--papel-claro);border:2.5px solid var(--tinta);
-    border-radius:var(--raio);box-shadow:5px 5px 0 var(--roxo);padding:18px;
-  }
-  .caixa h3{
-    margin:0;font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
-    font-size:1.25rem;color:var(--roxo);
-  }
-  .caixa .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
-  @media (min-width:640px){.caixa .grade{grid-template-columns:repeat(4,1fr)}}
-  .caixa .dado{background:var(--papel);border:2px solid var(--tinta);border-radius:12px;padding:11px 13px}
-  .caixa .dado small{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a7460}
-  .caixa .dado strong{font-size:1.12rem}
-  .caixa-banner{
-    display:none;margin-top:14px;border:2.5px solid var(--verde);color:var(--verde);
-    background:#EAF4ED;border-radius:12px;padding:12px 16px;font-weight:800;text-align:center;
-    text-transform:uppercase;letter-spacing:.04em;
-  }
-  .caixa-banner.aberta{display:block}
-  .caixa-linhas{margin-top:16px;display:grid;gap:10px}
-  .caixa-linha{
-    display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;
-    background:#fff;border:2px solid var(--tinta);border-radius:14px;padding:12px 14px;
-  }
-  .caixa-linha.especial{border-style:dashed}
-  .caixa-linha.fechada{background:var(--papel);opacity:.75}
-  .caixa-linha .avatar{width:38px;height:38px;font-size:.95rem}
-  .caixa-linha .quem{flex:1;min-width:170px}
-  .caixa-linha .quem strong{display:block;overflow-wrap:anywhere}
-  .caixa-linha .quem small{color:#6b5744;font-weight:600;font-size:.85rem}
-  .caixa-linha .estado-tag{
-    flex:none;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
-    border:1.5px solid var(--tinta);border-radius:999px;padding:4px 10px;background:#D9EDDF;
-  }
-  .caixa-linha.fechada .estado-tag{background:var(--tinta);color:var(--papel)}
-  .caixa-linha .acao{
-    flex:none;border:2px solid var(--tinta);border-radius:11px;background:var(--rosa-claro);
-    font-weight:800;font-size:.88rem;padding:10px 16px;min-height:46px;
-  }
-  .caixa-linha.especial .acao{background:#EFE3F7}
-  .caixa-linha .acao:disabled{opacity:.45;cursor:not-allowed}
-  .caixa p.nota{margin:14px 0 0;font-size:.94rem;color:#57463a}
-  .btn-fechar-mesa{
-    width:100%;margin-top:16px;background:var(--roxo);color:#fff;
-    border:2.5px solid var(--tinta);border-radius:16px;font-weight:800;
-    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;
-    font-size:1.05rem;padding:15px;min-height:58px;box-shadow:4px 4px 0 var(--azul);
-  }
-  .btn-fechar-mesa:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--azul)}
-  .acoes-demo{display:grid;gap:10px;margin-top:22px}
-  @media (min-width:700px){.acoes-demo{grid-template-columns:1fr 1fr}}
-  .acoes-demo .botao-grande{margin-top:0}
-
-  /* Tela de divisão */
-  .divisao-cabeca{max-width:760px;margin:0 auto}
-  .divisao-cabeca p{color:#57463a;margin:6px 0 0}
-  .div-secao{max-width:760px;margin:26px auto 0}
-  .div-secao > h3{
-    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
-    font-size:1.2rem;margin:0 0 4px;
-  }
-  .div-secao > p{color:#57463a;margin:0 0 14px;font-size:.95rem}
   .item-dividir{
     background:#fff;border:2.5px solid var(--tinta);border-radius:var(--raio);
     box-shadow:4px 4px 0 var(--roxo);padding:16px;margin-bottom:12px;
   }
   .item-dividir .topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
   .item-dividir .topo strong{font-size:1.05rem;flex:1;min-width:180px}
-  .item-dividir .qtd-tag{
-    border:2px solid var(--tinta);border-radius:8px;background:var(--papel);
-    font-weight:800;padding:3px 10px;
-  }
+  .item-dividir .qtd-tag{border:2px solid var(--tinta);border-radius:8px;background:var(--papel);font-weight:800;padding:3px 10px}
   .item-dividir .entre-rotulo{
     font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
     color:#8a7460;margin:14px 0 8px;
@@ -514,30 +398,8 @@
   .toggle-pessoa.dentro{background:var(--verde);color:#fff;box-shadow:3px 3px 0 var(--tinta)}
   .toggle-pessoa.dentro .avatar{filter:none;opacity:1}
   .item-dividir .resultado{margin:12px 0 0;font-weight:800;color:var(--roxo)}
-  .resumo-pessoa{
-    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:var(--raio);
-    padding:16px;margin-bottom:12px;
-  }
-  .resumo-pessoa .topo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
-  .resumo-pessoa .topo strong{font-size:1.08rem;flex:1;min-width:140px;overflow-wrap:anywhere}
-  .resumo-pessoa .total-tag{
-    background:var(--tinta);color:var(--papel);border-radius:999px;font-weight:800;
-    font-size:.85rem;padding:6px 14px;
-  }
-  .resumo-pessoa ul{list-style:none;margin:12px 0 0;padding:0}
-  .resumo-pessoa li{
-    display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;
-    padding:7px 0;border-bottom:1.5px dotted #D8C6B2;font-weight:700;
-  }
-  .resumo-pessoa li .q{
-    flex:none;min-width:44px;text-align:center;border:2px solid var(--tinta);
-    border-radius:8px;background:#fff;padding:2px 6px;font-size:.88rem;
-  }
-  .resumo-pessoa li small{color:#8a7460;font-weight:700}
-  .resumo-pessoa .contas{margin:12px 0 0;font-size:.94rem;color:#57463a}
-  .resumo-pessoa .contas strong{color:var(--tinta)}
 
-  /* Folhas modais */
+  /* Folhas */
   .veu{
     position:fixed;inset:0;background:rgba(46,33,24,.55);z-index:50;
     display:none;align-items:flex-end;justify-content:center;padding:14px;
@@ -549,10 +411,20 @@
     box-shadow:6px 6px 0 var(--rosa);width:min(560px,100%);padding:20px;
     animation:entra .25s ease both;max-height:88vh;overflow:auto;
   }
-  .folha h2{font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;margin:0 0 4px;font-size:1.45rem}
-  .folha p{margin:0 0 14px;color:#57463a}
+  .folha h2{font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;margin:0 0 14px;font-size:1.45rem}
   .folha .fechar{width:100%;margin-top:14px}
   .folha .botao-grande{margin-top:16px}
+  .motivos{display:grid;gap:10px}
+  .motivo{
+    display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+    background:#fff;border:2.5px solid var(--tinta);border-radius:16px;
+    padding:16px;min-height:64px;font-weight:800;font-size:1.02rem;
+  }
+  .motivo small{display:block;font-weight:700;color:#6b5744;font-size:.85rem}
+  .motivo:active{transform:translate(2px,2px)}
+  .motivo.fechar-conta{box-shadow:4px 4px 0 var(--rosa)}
+  .motivo.ajuda{box-shadow:4px 4px 0 var(--azul)}
+  .motivo.outro{box-shadow:4px 4px 0 #C97F16}
   .mesas{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
   @media (max-width:430px){.mesas{grid-template-columns:repeat(4,1fr)}}
   .mesa-btn{
@@ -575,7 +447,7 @@
 
   footer.rodape{margin-top:44px;text-align:center}
   footer.rodape .assinatura{font-size:1.15rem}
-  footer.rodape p{color:#6b5744;font-size:.9rem;margin:8px auto 0;max-width:36rem}
+  footer.rodape p{color:#6b5744;font-size:.9rem;margin:8px auto 0}
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -586,7 +458,7 @@
 <body>
 
 <div class="demo-faixa">
-  <span>Demonstração · <strong>nenhum pedido real</strong></span>
+  <span>Demonstração</span>
   <button type="button" id="btnDemoTag">Simular tag de outra mesa</button>
 </div>
 
@@ -596,61 +468,70 @@
       <p class="assinatura">ESTRAGO <span class="estrela">*</span> BAR <span class="estrela">*</span></p>
       <p class="endereco">Rua Sousa Lima, 151 · Barra Funda · São Paulo</p>
     </div>
-    <div class="mesa-chip" aria-live="polite">
-      <span id="chipMesa">Mesa 07</span>
-      <small>veio da tag</small>
-    </div>
+    <div class="mesa-chip" id="chipMesa" aria-live="polite">Mesa 07</div>
   </header>
 
-  <nav class="etapas" aria-label="Etapas do pedido">
-    <div class="etapa" data-etapa="1"><span class="num">1</span>Quem pede</div>
-    <div class="etapa" data-etapa="2"><span class="num">2</span>Cardápio</div>
-    <div class="etapa" data-etapa="3"><span class="num">3</span>Revisar</div>
-    <div class="etapa" data-etapa="4"><span class="num">4</span>Enviado</div>
-  </nav>
-
-  <!-- 1 · CHEGADA PELO NFC: mesa fixa da tag, comandas por pessoa -->
-  <section class="tela" id="tela1" aria-label="Chegada na mesa">
+  <!-- TELA INICIAL DA MESA -->
+  <section class="tela" id="telaMesa" aria-label="Sua mesa">
     <div class="chegada">
       <div class="sol" aria-hidden="true"></div>
-      <p class="nfc-linha">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2E5AAC" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 8.5a5 5 0 0 1 0 7"/><path d="M9.5 6a8.5 8.5 0 0 1 0 12"/><path d="M13 3.5a12 12 0 0 1 0 17"/>
-        </svg>
-        Tag da mesa reconhecida
-      </p>
       <h1 class="frase"><span class="r">Aproximou,</span><br><span class="x">abriu,</span> <span class="a">pediu.</span></h1>
-      <p class="lead">A tag já sabe a sua mesa. Cada pessoa pede na própria comanda, ou peçam juntos e dividam depois.</p>
 
       <div class="mesa-fixa" aria-live="polite">
         <span class="numero" id="mesaFixaNum">Mesa 07</span>
-        <span class="explica">Veio <strong>gravada na tag</strong> desta mesa.</span>
-        <span class="selo-tag">Tag da mesa</span>
+        <span class="total" id="mesaTotal"></span>
       </div>
 
-      <p class="campo-rotulo">Quem vai pedir nesta mesa?</p>
-      <p class="campo-ajuda">Toque numa comanda para pedir como aquela pessoa. <strong>Mesa toda</strong> é para pedir junto e dividir depois.</p>
-      <div class="lista-comandas" id="listaComandasChegada"></div>
+      <div class="aviso pedido" id="avisoPedido" role="status">
+        <span class="carimbo-mini">Pedido feito</span>
+        <span class="texto" id="avisoPedidoTexto"></span>
+        <button type="button" id="btnAvisoVerComanda">Ver comanda</button>
+        <button type="button" id="btnAvisoFechar">Fechar</button>
+      </div>
 
-      <p class="campo-rotulo"><label for="inputNovaPessoaChegada">Adicionar pessoa na mesa</label></p>
+      <div class="aviso garcom" id="avisoGarcom" role="status">
+        <span class="texto" id="avisoGarcomTexto"></span>
+        <button type="button" id="btnGarcomVeio">Já veio</button>
+      </div>
+
+      <p class="campo-rotulo">Quem vai pedir?</p>
+      <div class="lista-comandas" id="listaComandas"></div>
+
+      <p class="campo-rotulo"><label for="inputNovaPessoa">Adicionar pessoa na mesa</label></p>
       <div class="add-pessoa-linha">
-        <input type="text" id="inputNovaPessoaChegada" placeholder="Nome de quem chegou" autocomplete="off" maxlength="24">
-        <button type="button" id="btnAddChegada">Abrir comanda dela</button>
+        <input type="text" id="inputNovaPessoa" placeholder="Nome de quem chegou" autocomplete="off" maxlength="24">
+        <button type="button" id="btnAddPessoa">Adicionar</button>
       </div>
 
-      <button type="button" class="botao-grande" id="btnAbrirCardapio">Abrir o cardápio</button>
-      <p class="nota-demo" id="notaQuem"></p>
-    </div>
+      <button type="button" class="botao-grande" id="btnPedir">Pedir</button>
 
+      <div class="acoes-mesa">
+        <button type="button" class="acao-mesa ver" id="btnVerComanda">
+          <span class="icone" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
+          </span>
+          <span>Ver comanda<small id="verComandaSub">Tudo que já foi pedido</small></span>
+          <span class="badge" id="verComandaBadge" hidden>0</span>
+        </button>
+        <button type="button" class="acao-mesa chamar" id="btnChamarGarcom">
+          <span class="icone" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 17h16"/><path d="M12 7a7 7 0 0 1 7 7H5a7 7 0 0 1 7-7z"/><path d="M12 7V5"/><circle cx="12" cy="4" r="1" fill="#fff"/><path d="M3 21h18"/></svg>
+          </span>
+          <span>Chamar garçom<small>Fechar a conta ou outra coisa</small></span>
+        </button>
+      </div>
+    </div>
   </section>
 
-  <!-- 2 · CARDÁPIO -->
-  <section class="tela" id="tela2" aria-label="Cardápio">
+  <!-- CARDÁPIO -->
+  <section class="tela" id="telaCardapio" aria-label="Cardápio">
+    <button type="button" class="voltar-mesa" id="btnVoltarMesa">← <span data-mesa-rotulo>Mesa 07</span></button>
+
     <div class="pedindo-como">
       <p class="rotulo" id="rotuloPedindo">Pedindo como</p>
       <div class="chips-comandas">
         <span id="chipsComandas" style="display:contents"></span>
-        <button type="button" class="chip-add" id="btnAddPessoaCardapio">+ Adicionar pessoa na mesa</button>
+        <button type="button" class="chip-add" id="btnAddPessoaCardapio">+ Adicionar pessoa</button>
       </div>
     </div>
 
@@ -661,10 +542,7 @@
 
     <div class="categoria comecar" id="catComecar">
       <div class="cabeca">
-        <div>
-          <h2>Para começar<br>o estrago</h2>
-          <p class="sub">Bebida gelada, direto do bar para a sua mesa.</p>
-        </div>
+        <h2>Para começar<br>o estrago</h2>
         <svg width="86" height="104" viewBox="0 0 86 104" aria-hidden="true" style="flex:none">
           <path d="M14 22 L72 22 L64 96 Q43 102 22 96 Z" fill="#FFFDF7" stroke="#2E2118" stroke-width="3"/>
           <path d="M17 34 L69 34 L63 92 Q43 97 24 92 Z" fill="#B7D94E"/>
@@ -681,10 +559,7 @@
 
     <div class="categoria consertar" id="catConsertar">
       <div class="cabeca">
-        <div>
-          <h2>Para consertar<br>o estrago</h2>
-          <p class="sub">Porção generosa, do jeito que a casa faz.</p>
-        </div>
+        <h2>Para consertar<br>o estrago</h2>
         <svg width="104" height="86" viewBox="0 0 104 86" aria-hidden="true" style="flex:none">
           <ellipse cx="52" cy="66" rx="46" ry="13" fill="#DCE7F7" stroke="#2E2118" stroke-width="3"/>
           <path d="M18 58 Q30 26 58 30 Q82 34 84 56 Q60 66 18 58Z" fill="#F2B33D" stroke="#2E2118" stroke-width="3"/>
@@ -697,111 +572,33 @@
     </div>
   </section>
 
-  <!-- 3 · REVISAR -->
-  <section class="tela" id="tela3" aria-label="Revisar pedido">
+  <!-- REVISAR O PEDIDO -->
+  <section class="tela" id="telaRevisar" aria-label="Seu pedido">
+    <button type="button" class="voltar-mesa" id="btnVoltarCardapio2">← Cardápio</button>
     <div class="comanda">
       <div class="cabeca">
         <p class="assinatura">ESTRAGO <span class="estrela">*</span> BAR <span class="estrela">*</span></p>
         <p id="revCabeca"></p>
       </div>
-      <div id="revGrupos"></div>
-      <p class="campo-rotulo"><label for="obsPedido">Observação do pedido</label></p>
-      <textarea id="obsPedido" rows="2" maxlength="160" placeholder="Exemplo: caipirinha com pouco açúcar, pastel bem sequinho"></textarea>
-      <p class="nota-demo" id="revNota"></p>
+      <div id="revLinhas"></div>
+      <p class="campo-rotulo"><label for="obsPedido">Observação</label></p>
+      <textarea id="obsPedido" rows="2" maxlength="160" placeholder="Exemplo: caipirinha com pouco açúcar"></textarea>
     </div>
     <div class="acoes-tela">
-      <button type="button" class="botao-grande" id="btnEnviar">Enviar pedido</button>
-      <button type="button" class="botao-voltar" id="btnVoltarCardapio">Voltar e pedir mais alguma coisa</button>
+      <button type="button" class="botao-grande" id="btnEnviar" style="margin-top:0">Enviar pedido</button>
+      <button type="button" class="botao-voltar" id="btnPedirMaisCoisa">Pedir mais alguma coisa</button>
     </div>
   </section>
 
-  <!-- 4 · CONFIRMAÇÃO E OUTRO LADO -->
-  <section class="tela" id="tela4" aria-label="Pedido enviado">
-    <div class="confirmacao">
-      <div class="xadrez" aria-hidden="true"></div>
-      <p style="margin:22px 0 0"><span class="carimbo" id="carimbo">Pedido caiu<br>na comanda</span></p>
-      <p id="confTexto"></p>
-    </div>
-
-    <div class="outro-lado">
-      <h2 class="secao-titulo">Bar, cozinha e caixa</h2>
-
-      <div class="bilhetes">
-        <article class="bilhete bar" aria-label="Comandas do bar">
-          <div class="faixa"><h3>Bar</h3><span data-bilhete-cabeca></span></div>
-          <div data-bilhete-grupos="bar"></div>
-          <div class="status-linha">
-            <p class="rotulo">Status da última rodada no bar</p>
-            <div class="status-btns" data-status="bar">
-              <button type="button" data-st="preparando">Preparando</button>
-              <button type="button" data-st="pronto">Pronto</button>
-              <button type="button" data-st="entregue">Entregue</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="bilhete cozinha" aria-label="Comandas da cozinha">
-          <div class="faixa"><h3>Cozinha</h3><span data-bilhete-cabeca></span></div>
-          <div data-bilhete-grupos="cozinha"></div>
-          <div class="status-linha">
-            <p class="rotulo">Status da última rodada na cozinha</p>
-            <div class="status-btns" data-status="cozinha">
-              <button type="button" data-st="preparando">Preparando</button>
-              <button type="button" data-st="pronto">Pronto</button>
-              <button type="button" data-st="entregue">Entregue</button>
-            </div>
-          </div>
-        </article>
-      </div>
-      <div id="obsGerais"></div>
-
-      <article class="caixa" aria-label="Caixa da mesa">
-        <h3 id="caixaTitulo">Caixa da mesa</h3>
-        <div class="grade">
-          <div class="dado"><small>Mesa da tag</small><strong id="caixaMesa">Mesa 07</strong></div>
-          <div class="dado"><small>Pessoas na mesa</small><strong id="caixaPessoas">1</strong></div>
-          <div class="dado"><small>Itens lançados</small><strong id="caixaItens">0</strong></div>
-          <div class="dado"><small>Rodadas</small><strong id="caixaRodadas">0</strong></div>
-        </div>
-        <div class="caixa-banner" id="caixaBanner"></div>
-        <div class="caixa-linhas" id="caixaLinhas"></div>
-        <button type="button" class="btn-fechar-mesa" id="btnFecharMesa">Fechar a mesa inteira</button>
-        <p class="nota">Feche por pessoa ou a mesa inteira. O garçom recebe o pagamento na mesa.</p>
-      </article>
-
-      <div class="acoes-demo">
-        <button type="button" class="botao-grande" id="btnPedirMais">Pedir mais uma rodada</button>
-        <button type="button" class="botao-voltar" id="btnDividir">Dividir a conta da mesa</button>
-        <button type="button" class="botao-voltar" id="btnAddPessoaFim">Adicionar pessoa na mesa</button>
-        <button type="button" class="botao-voltar" id="btnReiniciar">Reiniciar a demonstração</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 · DIVISÃO DA CONTA -->
-  <section class="tela" id="tela5" aria-label="Dividir a conta">
-    <div class="divisao-cabeca">
-      <div class="xadrez" aria-hidden="true"></div>
-      <h2 class="secao-titulo" id="divTitulo" style="margin-top:20px">Dividir a conta</h2>
-      <p id="divIntro"></p>
-    </div>
-
-    <div class="div-secao" id="divSecaoCompartilhados">
-      <h3>Pedidos da mesa toda</h3>
-      <p>Toque nos nomes de quem divide cada item.</p>
-      <div id="divCompartilhados"></div>
-    </div>
-
-    <div class="div-secao">
-      <h3>Quem pediu o quê</h3>
-      <p>Itens próprios mais a parte do compartilhado.</p>
-      <div id="divPessoas"></div>
-    </div>
-
+  <!-- VER COMANDA -->
+  <section class="tela" id="telaComanda" aria-label="Comanda da mesa">
+    <button type="button" class="voltar-mesa" id="btnVoltarMesa2">← <span data-mesa-rotulo>Mesa 07</span></button>
+    <h2 class="secao-titulo" style="margin-top:18px">Comanda</h2>
+    <div class="opcoes-comanda" id="opcoesComanda"></div>
+    <div class="detalhe-comanda" id="detalheComanda"></div>
     <div class="acoes-tela">
-      <button type="button" class="botao-grande" id="btnConfirmarDivisao">Confirmar a divisão</button>
-      <button type="button" class="botao-voltar" id="btnAddPessoaDivisao">Adicionar pessoa na mesa</button>
-      <button type="button" class="botao-voltar" id="btnVoltarDivisao">Voltar para o caixa</button>
+      <button type="button" class="botao-grande" id="btnComandaPedir" style="margin-top:0">Pedir mais</button>
+      <button type="button" class="botao-voltar" id="btnComandaGarcom">Chamar garçom</button>
     </div>
   </section>
 
@@ -817,25 +614,42 @@
   <button type="button" id="btnVerPedido">Ver pedido</button>
 </div>
 
-<!-- Controle só da demonstração: simular a tag de outra mesa -->
-<div class="veu" id="veuDemo" role="dialog" aria-modal="true" aria-labelledby="tituloDemo">
+<!-- Chamar garçom -->
+<div class="veu" id="veuGarcom" role="dialog" aria-modal="true" aria-labelledby="tituloGarcom">
   <div class="folha">
-    <h2 id="tituloDemo">Simular outra tag</h2>
-    <p>Controle só da demonstração. Simula abrir o link da tag de outra mesa.</p>
-    <div class="mesas" id="gradeMesasDemo"></div>
-    <button type="button" class="botao-voltar fechar" id="btnFecharDemo">Voltar</button>
+    <h2 id="tituloGarcom">Chamar garçom</h2>
+    <div class="motivos">
+      <button type="button" class="motivo fechar-conta" data-motivo="Fechar a conta">
+        <span>Fechar a conta<small id="motivoFecharSub">Na sua mesa</small></span>
+      </button>
+      <button type="button" class="motivo ajuda" data-motivo="Pedir ajuda">
+        <span>Pedir ajuda<small>Algo na mesa, no pedido, no que for</small></span>
+      </button>
+      <button type="button" class="motivo outro" data-motivo="Outro assunto">
+        <span>Outro assunto<small>Só chamar, sem pressa de explicar</small></span>
+      </button>
+    </div>
+    <button type="button" class="botao-voltar fechar" id="btnCancelarGarcom">Agora não</button>
   </div>
 </div>
 
-<!-- Adicionar pessoa na mesma mesa -->
+<!-- Adicionar pessoa -->
 <div class="veu" id="veuPessoa" role="dialog" aria-modal="true" aria-labelledby="tituloPessoa">
   <div class="folha">
-    <h2 id="tituloPessoa">Nova comanda na mesa</h2>
-    <p id="textoPessoa"></p>
-    <p class="campo-rotulo" style="margin-top:0"><label for="inputNovaPessoa">Nome da pessoa</label></p>
-    <input type="text" id="inputNovaPessoa" placeholder="Exemplo: Ana, Rafa, tio do churrasco" autocomplete="off" maxlength="24">
-    <button type="button" class="botao-grande" id="btnConfirmarPessoa">Abrir a comanda dela</button>
+    <h2 id="tituloPessoa">Adicionar pessoa</h2>
+    <p class="campo-rotulo" style="margin-top:0"><label for="inputNovaPessoaFolha">Nome</label></p>
+    <input type="text" id="inputNovaPessoaFolha" placeholder="Nome de quem chegou" autocomplete="off" maxlength="24">
+    <button type="button" class="botao-grande" id="btnConfirmarPessoa">Adicionar na mesa</button>
     <button type="button" class="botao-voltar fechar" id="btnCancelarPessoa">Agora não</button>
+  </div>
+</div>
+
+<!-- Controle só da demonstração -->
+<div class="veu" id="veuDemo" role="dialog" aria-modal="true" aria-labelledby="tituloDemo">
+  <div class="folha">
+    <h2 id="tituloDemo">Simular outra tag</h2>
+    <div class="mesas" id="gradeMesasDemo"></div>
+    <button type="button" class="botao-voltar fechar" id="btnFecharDemo">Voltar</button>
   </div>
 </div>
 
@@ -853,7 +667,6 @@
     {id:"antarctica",    estacao:"bar",     nome:"Antártica", desc:"Garrafa gelada, direto da geladeira da casa."},
     {id:"original",      estacao:"bar",     nome:"Original", desc:"Garrafa gelada para acompanhar a porção."},
     {id:"corona",        estacao:"bar",     nome:"Corona", desc:"Garrafa gelada, leve para começar a noite."},
-
     {id:"pastelzinho",   estacao:"cozinha", nome:"Pastelzinho do Estrago", desc:"O item assinatura da casa. Já virou obrigação pedir.", selo:"Assinatura"},
     {id:"lula",          estacao:"cozinha", nome:"Lula empanada", desc:"Dourada e crocante, com a maionese da casa."},
     {id:"frango",        estacao:"cozinha", nome:"Frango a passarinho", desc:"Na bandeja da casa, com molho para mergulhar."},
@@ -870,91 +683,59 @@
 
   var CORES = ["#E94E9B", "#2E5AAC", "#2F7D4F", "#D63A2F", "#C97F16", "#7B3FA0"];
   var seqPessoa = 0;
-
   function novaPessoa(nome, especial){
     seqPessoa += 1;
     return {
       id: especial ? "mesa-toda" : "p" + seqPessoa,
-      nome: nome,
-      especial: !!especial,
+      nome: nome, especial: !!especial,
       cor: especial ? "#7B3FA0" : CORES[(seqPessoa - 1) % CORES.length],
-      carrinho: {},
-      obsItens: {},
-      enviado: {},
-      obsEnviadas: [],
-      rodadas: 0,
-      fechada: false,
-      horaUltimo: ""
+      carrinho: {}, obsItens: {}, enviado: {}, obsEnviadas: [], rodadas: 0
     };
   }
 
   var estado = {
-    tela: 1,
-    mesa: 7,
-    pessoas: [],
-    ativaId: "",
-    divisoes: {},
-    divisaoConfirmada: false,
-    mesaFechada: false,
-    horaUltimoEnvio: "",
-    ultimaPessoa: "",
-    status: { bar: "preparando", cozinha: "preparando" }
+    tela: "mesa", mesa: 7, pessoas: [], ativaId: "",
+    comandaVista: "mesa-inteira", divisoes: {},
+    ultimoPedido: null, garcom: null
   };
-
-  function pessoasIniciais(){
-    seqPessoa = 0;
+  (function iniciar(){
     var voce = novaPessoa("Você", false);
-    var mesaToda = novaPessoa("Mesa toda", true);
-    estado.pessoas = [voce, mesaToda];
+    estado.pessoas = [voce, novaPessoa("Mesa toda", true)];
     estado.ativaId = voce.id;
-  }
-  pessoasIniciais();
+  })();
 
-  // A mesa vem da tag, gravada no link: ?mesa=01, ?mesa=02...
-  var params = new URLSearchParams(window.location.search);
-  var mesaParam = parseInt(params.get("mesa"), 10);
+  var mesaParam = parseInt(new URLSearchParams(window.location.search).get("mesa"), 10);
   if (!isNaN(mesaParam) && mesaParam >= 1 && mesaParam <= 99) estado.mesa = mesaParam;
 
   function $(s, raiz){ return (raiz || document).querySelector(s); }
   function $$(s, raiz){ return Array.prototype.slice.call((raiz || document).querySelectorAll(s)); }
   function fmtMesa(n){ return "Mesa " + (n < 10 ? "0" + n : "" + n); }
-  function totalDe(mapa){
-    return Object.keys(mapa).reduce(function(s, id){ return s + (mapa[id] || 0); }, 0);
-  }
+  function totalDe(mapa){ return Object.keys(mapa).reduce(function(s,id){ return s + (mapa[id]||0); }, 0); }
   function escapar(s){
     return String(s).replace(/[&<>"']/g, function(c){
-      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
     });
   }
   function pessoaPorId(id){
-    for (var i = 0; i < estado.pessoas.length; i++){
-      if (estado.pessoas[i].id === id) return estado.pessoas[i];
-    }
+    for (var i=0;i<estado.pessoas.length;i++) if (estado.pessoas[i].id===id) return estado.pessoas[i];
     return null;
   }
   function ativa(){ return pessoaPorId(estado.ativaId) || estado.pessoas[0]; }
   function mesaToda(){ return pessoaPorId("mesa-toda"); }
-  function pessoasReais(){
-    return estado.pessoas.filter(function(p){ return !p.especial; });
-  }
+  function pessoasReais(){ return estado.pessoas.filter(function(p){ return !p.especial; }); }
+  function totalMesa(){ return estado.pessoas.reduce(function(s,p){ return s + totalDe(p.enviado); }, 0); }
   function inicial(p){ return p.especial ? "*" : p.nome.trim().charAt(0).toUpperCase(); }
   function avatarHtml(p){
-    return '<span class="avatar" style="background:' + p.cor + '" aria-hidden="true">' +
-      escapar(inicial(p)) + "</span>";
+    return '<span class="avatar" style="background:' + p.cor + '" aria-hidden="true">' + escapar(inicial(p)) + "</span>";
   }
   function metaPessoa(p){
     var itens = totalDe(p.enviado);
-    if (p.fechada) return "Conta fechada · " + itens + (itens === 1 ? " item lançado" : " itens lançados");
-    if (p.especial){
-      return itens > 0
-        ? itens + (itens === 1 ? " item" : " itens") + " para dividir depois"
-        : "Pedir junto e dividir depois";
-    }
-    if (itens > 0){
-      return itens + (itens === 1 ? " item lançado" : " itens lançados") +
-        " · " + p.rodadas + (p.rodadas === 1 ? " rodada" : " rodadas");
-    }
-    return "Nenhum pedido ainda";
+    if (p.especial) return itens > 0 ? itens + (itens===1?" item":" itens") + " para dividir" : "Pedir junto, dividir depois";
+    if (itens > 0) return itens + (itens===1?" item pedido":" itens pedidos");
+    return "Nada pedido ainda";
+  }
+  function horaAgora(){
+    return new Date().toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
   }
 
   var toastTimer = null;
@@ -963,63 +744,83 @@
     t.textContent = msg;
     t.classList.add("mostra");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ t.classList.remove("mostra"); }, 3600);
+    toastTimer = setTimeout(function(){ t.classList.remove("mostra"); }, 3400);
   }
 
-  /* ---------- mesa fixa da tag ---------- */
+  function irPara(tela){
+    estado.tela = tela;
+    var mapa = {mesa:"#telaMesa", cardapio:"#telaCardapio", revisar:"#telaRevisar", comanda:"#telaComanda"};
+    Object.keys(mapa).forEach(function(k){ $(mapa[k]).classList.toggle("aberta", k===tela); });
+    atualizarBarra();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* ----- tela inicial ----- */
   function pintarMesa(){
     $("#chipMesa").textContent = fmtMesa(estado.mesa);
     $("#mesaFixaNum").textContent = fmtMesa(estado.mesa);
-    $("#caixaMesa").textContent = fmtMesa(estado.mesa);
-    $("#caixaTitulo").textContent = "Caixa da " + fmtMesa(estado.mesa);
-    $("#divTitulo").textContent = "Dividir a conta da " + fmtMesa(estado.mesa);
+    $$("[data-mesa-rotulo]").forEach(function(el){ el.textContent = fmtMesa(estado.mesa); });
+    var total = totalMesa();
+    $("#mesaTotal").textContent = total > 0
+      ? total + (total===1?" item pedido":" itens pedidos")
+      : "";
+    var badge = $("#verComandaBadge");
+    badge.hidden = total === 0;
+    badge.textContent = total;
+    $("#verComandaSub").textContent = total > 0
+      ? total + (total===1?" item até agora":" itens até agora")
+      : "Tudo que já foi pedido";
+    $("#motivoFecharSub").textContent = "Na " + fmtMesa(estado.mesa);
     $$(".mesa-btn").forEach(function(b){
-      var sel = parseInt(b.dataset.mesa, 10) === estado.mesa;
+      var sel = parseInt(b.dataset.mesa,10) === estado.mesa;
       b.classList.toggle("sel", sel);
       b.setAttribute("aria-pressed", sel ? "true" : "false");
     });
-    pintarBotaoAbrir();
+    pintarBotaoPedir();
     atualizarBarra();
   }
-  function pintarBotaoAbrir(){
+  function pintarBotaoPedir(){
     var p = ativa();
-    $("#btnAbrirCardapio").textContent = p.especial
-      ? "Pedir para a mesa toda"
-      : "Pedir como " + p.nome;
-    $("#notaQuem").textContent = p.especial
-      ? "Comanda da mesa toda, para dividir depois."
-      : "Comanda de " + p.nome + " na " + fmtMesa(estado.mesa) + ".";
+    $("#btnPedir").textContent = p.especial ? "Pedir para a mesa toda" : "Pedir como " + p.nome;
+  }
+  function pintarAvisos(){
+    var ap = $("#avisoPedido");
+    if (estado.ultimoPedido){
+      ap.classList.add("aberto");
+      $("#avisoPedidoTexto").innerHTML =
+        escapar(estado.ultimoPedido.itens + (estado.ultimoPedido.itens===1?" item":" itens") +
+          " · comanda de " + estado.ultimoPedido.nome) +
+        "<small>" + escapar(fmtMesa(estado.mesa) + " · " + estado.ultimoPedido.hora) + "</small>";
+    } else {
+      ap.classList.remove("aberto");
+    }
+    var ag = $("#avisoGarcom");
+    if (estado.garcom){
+      ag.classList.add("aberto");
+      $("#avisoGarcomTexto").innerHTML =
+        "Garçom chamado · " + escapar(estado.garcom.motivo) +
+        "<small>" + escapar(fmtMesa(estado.mesa) + " · " + estado.garcom.hora + " · já vem") + "</small>";
+    } else {
+      ag.classList.remove("aberto");
+    }
   }
 
-  /* ---------- comandas da mesa: chegada e alternador ---------- */
-  function selecionarPessoa(id, silencioso){
-    var p = pessoaPorId(id);
-    if (!p) return;
-    if (p.fechada){
-      toast("A conta de " + p.nome + " já está fechada. Para pedir de novo, reabra no caixa.");
-      return;
-    }
+  function selecionarPessoa(id){
+    if (!pessoaPorId(id)) return;
     estado.ativaId = id;
     pintarComandas();
     pintarCardapio();
-    if (!silencioso && estado.tela === 2){
-      toast(p.especial
-        ? "Agora o pedido vai para a comanda da mesa toda, para dividir depois."
-        : "Agora você está pedindo como " + p.nome + ", na " + fmtMesa(estado.mesa) + ".");
-    }
   }
-
   function pintarComandas(){
-    // Chegada
-    var lista = $("#listaComandasChegada");
+    var lista = $("#listaComandas");
     lista.innerHTML = estado.pessoas.map(function(p){
       var sel = p.id === estado.ativaId;
       var podeRemover = !sel && !p.especial && pessoasReais().length > 1 &&
         totalDe(p.enviado) === 0 && totalDe(p.carrinho) === 0;
-      return '<div class="pessoa-card' + (sel ? " sel" : "") + (p.especial ? " especial" : "") +
-        (p.fechada ? " fechada" : "") + '" role="button" tabindex="0" data-pessoa="' + p.id + '"' +
-        ' aria-pressed="' + (sel ? "true" : "false") + '"' +
-        ' aria-label="Selecionar comanda de ' + escapar(p.nome) + '">' +
+      return '<div class="pessoa-card' + (sel?" sel":"") + (p.especial?" especial":"") + '"' +
+        ' role="button" tabindex="0" data-pessoa="' + p.id + '"' +
+        ' aria-pressed="' + (sel?"true":"false") + '"' +
+        ' aria-label="Pedir como ' + escapar(p.nome) + '">' +
         avatarHtml(p) +
         '<span class="quem"><strong>' + escapar(p.nome) + "</strong><small>" + escapar(metaPessoa(p)) + "</small></span>" +
         (sel ? '<span class="agora">Pedindo agora</span>' : "") +
@@ -1029,12 +830,12 @@
     $$("[data-pessoa]", lista).forEach(function(card){
       card.addEventListener("click", function(ev){
         if (ev.target.closest("[data-remover]")) return;
-        selecionarPessoa(card.dataset.pessoa, true);
+        selecionarPessoa(card.dataset.pessoa);
       });
       card.addEventListener("keydown", function(ev){
         if (ev.key === "Enter" || ev.key === " "){
           ev.preventDefault();
-          selecionarPessoa(card.dataset.pessoa, true);
+          selecionarPessoa(card.dataset.pessoa);
         }
       });
     });
@@ -1045,66 +846,41 @@
       });
     });
 
-    // Alternador no cardápio
     var chips = $("#chipsComandas");
     chips.innerHTML = estado.pessoas.map(function(p){
       var sel = p.id === estado.ativaId;
       var noCarrinho = totalDe(p.carrinho);
-      return '<button type="button" class="chip-comanda' + (sel ? " sel" : "") +
-        (p.especial ? " especial" : "") + (p.fechada ? " fechada" : "") + '"' +
-        ' data-chip="' + p.id + '" aria-pressed="' + (sel ? "true" : "false") + '"' +
-        ' aria-label="Selecionar comanda de ' + escapar(p.nome) + '">' +
+      return '<button type="button" class="chip-comanda' + (sel?" sel":"") + (p.especial?" especial":"") + '"' +
+        ' data-chip="' + p.id + '" aria-pressed="' + (sel?"true":"false") + '">' +
         avatarHtml(p) + escapar(p.nome) +
         (noCarrinho > 0 ? '<span class="badge">' + noCarrinho + "</span>" : "") +
-        (p.fechada ? '<span class="fechada-tag">fechada</span>' : "") +
         "</button>";
     }).join("");
     $$("[data-chip]", chips).forEach(function(b){
       b.addEventListener("click", function(){ selecionarPessoa(b.dataset.chip); });
     });
 
-    var p = ativa();
-    $("#rotuloPedindo").innerHTML = "Pedindo como <strong>" + escapar(p.nome) + "</strong> · " +
-      escapar(fmtMesa(estado.mesa)) + " da tag";
-    pintarBotaoAbrir();
+    $("#rotuloPedindo").innerHTML = "Pedindo como <strong>" + escapar(ativa().nome) + "</strong> · " + escapar(fmtMesa(estado.mesa));
+    pintarBotaoPedir();
     atualizarBarra();
   }
 
-  function adicionarPessoa(nomeBruto, destino){
+  function adicionarPessoa(nomeBruto){
     var nome = (nomeBruto || "").trim().replace(/\s+/g, " ");
-    if (!nome){
-      toast("Escreva o nome de quem chegou para abrir a comanda dela.");
+    if (!nome){ toast("Escreva o nome de quem chegou."); return null; }
+    if (estado.pessoas.some(function(p){ return p.nome.toLowerCase() === nome.toLowerCase(); })){
+      toast("Já tem uma comanda com esse nome na mesa. Use um apelido.");
       return null;
     }
-    var duplicada = estado.pessoas.some(function(p){
-      return p.nome.toLowerCase() === nome.toLowerCase();
-    });
-    if (duplicada){
-      toast("Já existe uma comanda com esse nome nesta mesa. Use um apelido para diferenciar.");
-      return null;
-    }
-    if (pessoasReais().length >= 12){
-      toast("A mesa já tem gente demais para uma demonstração. Feche alguma conta antes.");
-      return null;
-    }
+    if (pessoasReais().length >= 12){ toast("A mesa já está cheia."); return null; }
     var p = novaPessoa(nome, false);
-    // A comanda da mesa toda fica sempre por último na lista
     estado.pessoas.splice(estado.pessoas.length - 1, 0, p);
-    if (estado.mesaFechada){
-      estado.mesaFechada = false;
-      mesaToda().fechada = false;
-    }
     estado.ativaId = p.id;
     pintarComandas();
     pintarCardapio();
-    if (estado.tela === 4) pintarOutroLado();
-    if (estado.tela === 5) pintarDivisao();
-    if (destino === "cardapio") irPara(2);
-    toast("Comanda de " + p.nome + " aberta na " + fmtMesa(estado.mesa) +
-      ". Pedindo como " + p.nome + " agora.");
+    toast(p.nome + " entrou na " + fmtMesa(estado.mesa) + ".");
     return p;
   }
-
   function removerPessoa(id){
     var p = pessoaPorId(id);
     if (!p || p.especial) return;
@@ -1113,52 +889,29 @@
       estado.divisoes[itemId] = estado.divisoes[itemId].filter(function(pid){ return pid !== id; });
       if (!estado.divisoes[itemId].length) delete estado.divisoes[itemId];
     });
-    if (estado.ativaId === id){
-      var aberta = estado.pessoas.filter(function(x){ return !x.fechada; })[0];
-      estado.ativaId = (aberta || estado.pessoas[0]).id;
-    }
+    if (estado.comandaVista === id) estado.comandaVista = "mesa-inteira";
     pintarComandas();
     pintarCardapio();
-    toast("Comanda de " + p.nome + " removida da " + fmtMesa(estado.mesa) + ".");
+    toast(p.nome + " saiu da mesa.");
   }
 
-  /* ---------- navegação entre telas ---------- */
-  function irPara(tela){
-    estado.tela = tela;
-    [1,2,3,4,5].forEach(function(n){
-      $("#tela" + n).classList.toggle("aberta", n === tela);
-    });
-    var etapaAtiva = tela === 5 ? 4 : tela;
-    $$(".etapa").forEach(function(e){
-      var n = parseInt(e.dataset.etapa, 10);
-      e.classList.toggle("ativa", n === etapaAtiva);
-      e.classList.toggle("feita", n < etapaAtiva);
-    });
-    atualizarBarra();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /* ---------- cardápio ---------- */
+  /* ----- cardápio ----- */
   function montarItens(){
-    var destinos = { bar: $("#itensBar"), cozinha: $("#itensCozinha") };
+    var destinos = {bar: $("#itensBar"), cozinha: $("#itensCozinha")};
     ITENS.forEach(function(item){
       var card = document.createElement("article");
       card.className = "item";
       card.id = "item-" + item.id;
-      var selo = item.selo
-        ? '<span class="selo ' + (item.seloClasse || "") + '">' + item.selo + "</span>"
-        : "";
+      var selo = item.selo ? '<span class="selo ' + (item.seloClasse||"") + '">' + item.selo + "</span>" : "";
       card.innerHTML =
         '<div class="item-topo"><h3>' + item.nome + "</h3>" + selo + "</div>" +
         '<p class="desc">' + item.desc + "</p>" +
-        '<div class="item-rodape"><span class="preco">Preço na casa</span>' +
-          '<div class="passo-qtd">' +
-            '<button type="button" class="menos" aria-label="Tirar um ' + item.nome + '">−</button>' +
-            '<span class="qtd" aria-live="polite">0</span>' +
-            '<button type="button" class="mais" aria-label="Adicionar um ' + item.nome + '">+</button>' +
-          "</div></div>" +
-        '<div class="obs-item"><input type="text" maxlength="80" ' +
-          'placeholder="Observação deste item, se quiser" aria-label="Observação de ' + item.nome + '"></div>';
+        '<div class="item-rodape"><div class="passo-qtd">' +
+          '<button type="button" class="menos" aria-label="Tirar um ' + item.nome + '">−</button>' +
+          '<span class="qtd" aria-live="polite">0</span>' +
+          '<button type="button" class="mais" aria-label="Adicionar um ' + item.nome + '">+</button>' +
+        "</div></div>" +
+        '<div class="obs-item"><input type="text" maxlength="80" placeholder="Observação deste item, se quiser" aria-label="Observação de ' + item.nome + '"></div>';
       card.querySelector(".mais").addEventListener("click", function(){ mudarQtd(item.id, 1); });
       card.querySelector(".menos").addEventListener("click", function(){ mudarQtd(item.id, -1); });
       card.querySelector(".obs-item input").addEventListener("input", function(ev){
@@ -1169,16 +922,11 @@
   }
   function mudarQtd(id, delta){
     var p = ativa();
-    if (p.fechada){
-      toast("A conta de " + p.nome + " está fechada. Reabra no caixa para pedir de novo.");
-      return;
-    }
-    var atual = p.carrinho[id] || 0;
-    var nova = Math.max(0, Math.min(20, atual + delta));
+    var nova = Math.max(0, Math.min(20, (p.carrinho[id]||0) + delta));
     if (nova === 0) delete p.carrinho[id]; else p.carrinho[id] = nova;
     pintarCardapio();
     pintarComandas();
-    if (estado.tela === 3) pintarRevisao();
+    if (estado.tela === "revisar") pintarRevisao();
   }
   function pintarCardapio(){
     var p = ativa();
@@ -1198,52 +946,30 @@
   function atualizarBarra(){
     var barra = $("#barraPedido");
     if (!barra) return;
-    barra.classList.toggle("aberta", estado.tela === 2);
+    barra.classList.toggle("aberta", estado.tela === "cardapio");
     var p = ativa();
     var total = totalDe(p.carrinho);
-    $("#barraTexto").textContent = total === 0
-      ? "Nenhum item ainda"
-      : total + (total === 1 ? " item no pedido" : " itens no pedido");
-    $("#barraSub").textContent = fmtMesa(estado.mesa) + " · comanda de " + p.nome;
+    $("#barraTexto").textContent = total === 0 ? "Nenhum item ainda"
+      : total + (total===1?" item no pedido":" itens no pedido");
+    $("#barraSub").textContent = fmtMesa(estado.mesa) + " · " + p.nome;
     $("#btnVerPedido").disabled = total === 0;
   }
 
-  /* ---------- revisão ---------- */
+  /* ----- revisar e enviar: volta para a tela inicial ----- */
   function pintarRevisao(){
     var p = ativa();
-    $("#revCabeca").textContent =
-      fmtMesa(estado.mesa) + " · Comanda de " + p.nome +
-      (p.rodadas > 0 ? " · Rodada " + (p.rodadas + 1) : "");
-    $("#revNota").textContent = p.especial
-      ? "Vai como " + fmtMesa(estado.mesa) + " · Mesa toda. Vocês dividem depois."
-      : "Vai como " + fmtMesa(estado.mesa) + " · " + p.nome + ".";
-    var html = "";
-    [["bar", "Vai para o bar"], ["cozinha", "Vai para a cozinha"]].forEach(function(par){
-      var estacao = par[0];
-      var linhas = ITENS.filter(function(i){
-        return i.estacao === estacao && (p.carrinho[i.id] || 0) > 0;
-      });
-      html += '<div class="grupo-rev ' + estacao + '"><h3>' + par[1] + "</h3>";
-      if (!linhas.length){
-        html += '<p class="vazio">Nada por aqui nesta rodada.</p>';
-      } else {
-        linhas.forEach(function(item){
-          var obs = (p.obsItens[item.id] || "").trim();
-          html +=
-            '<div class="linha-rev">' +
-              '<span class="nome">' + item.nome +
-                (obs ? "<small>" + escapar(obs) + "</small>" : "") +
-              "</span>" +
-              '<div class="passo-qtd">' +
-                '<button type="button" data-rev-menos="' + item.id + '" aria-label="Tirar um ' + item.nome + '">−</button>' +
-                '<span class="qtd">' + p.carrinho[item.id] + "</span>" +
-                '<button type="button" class="mais" data-rev-mais="' + item.id + '" aria-label="Adicionar um ' + item.nome + '">+</button>' +
-              "</div></div>";
-        });
-      }
-      html += "</div>";
-    });
-    $("#revGrupos").innerHTML = html;
+    $("#revCabeca").textContent = fmtMesa(estado.mesa) + " · " + p.nome;
+    var linhas = ITENS.filter(function(i){ return (p.carrinho[i.id]||0) > 0; });
+    $("#revLinhas").innerHTML = linhas.length ? linhas.map(function(item){
+      var obs = (p.obsItens[item.id] || "").trim();
+      return '<div class="linha-rev"><span class="nome">' + item.nome +
+        (obs ? "<small>" + escapar(obs) + "</small>" : "") + "</span>" +
+        '<div class="passo-qtd">' +
+          '<button type="button" data-rev-menos="' + item.id + '" aria-label="Tirar um ' + item.nome + '">−</button>' +
+          '<span class="qtd">' + p.carrinho[item.id] + "</span>" +
+          '<button type="button" class="mais" data-rev-mais="' + item.id + '" aria-label="Adicionar um ' + item.nome + '">+</button>' +
+        "</div></div>";
+    }).join("") : '<p class="vazio">Nenhum item no pedido.</p>';
     $$("[data-rev-mais]").forEach(function(b){
       b.addEventListener("click", function(){ mudarQtd(b.dataset.revMais, 1); });
     });
@@ -1252,40 +978,34 @@
     });
     $("#btnEnviar").disabled = totalDe(p.carrinho) === 0;
   }
-
-  /* ---------- envio e outro lado ---------- */
   function enviarPedido(){
     var p = ativa();
-    if (totalDe(p.carrinho) === 0) return;
-    var tocouBar = false, tocouCozinha = false;
+    var itens = totalDe(p.carrinho);
+    if (itens === 0) return;
     Object.keys(p.carrinho).forEach(function(id){
-      p.enviado[id] = (p.enviado[id] || 0) + p.carrinho[id];
-      if (porId[id].estacao === "bar") tocouBar = true; else tocouCozinha = true;
+      p.enviado[id] = (p.enviado[id]||0) + p.carrinho[id];
       var obs = (p.obsItens[id] || "").trim();
       if (obs) p.obsEnviadas.push(porId[id].nome + ": " + obs);
     });
     var obsGeral = $("#obsPedido").value.trim();
     if (obsGeral) p.obsEnviadas.push(obsGeral);
     p.rodadas += 1;
-    p.horaUltimo = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    estado.horaUltimoEnvio = p.horaUltimo;
-    estado.ultimaPessoa = p.nome;
-    if (tocouBar) estado.status.bar = "preparando";
-    if (tocouCozinha) estado.status.cozinha = "preparando";
-    if (p.especial) estado.divisaoConfirmada = false;
     p.carrinho = {};
     p.obsItens = {};
     $("#obsPedido").value = "";
+    estado.ultimoPedido = {nome: p.nome, itens: itens, hora: horaAgora()};
     pintarCardapio();
     pintarComandas();
-    pintarOutroLado();
-    irPara(4);
-    var carimbo = $("#carimbo");
+    pintarMesa();
+    pintarAvisos();
+    irPara("mesa");
+    var carimbo = $(".carimbo-mini");
     carimbo.style.animation = "none";
     void carimbo.offsetWidth;
     carimbo.style.animation = "";
   }
 
+  /* ----- ver comanda ----- */
   function participantesDe(itemId){
     var reais = pessoasReais();
     var escolhidos = estado.divisoes[itemId];
@@ -1295,14 +1015,17 @@
     });
     return validos.length ? validos : reais.map(function(p){ return p.id; });
   }
+  function fracao(qtd, n){
+    if (qtd % n === 0) return String(qtd / n);
+    var a = qtd, b = n;
+    while (b){ var t = a % b; a = b; b = t; }
+    return (qtd/a) + "/" + (n/a);
+  }
   function parteCompartilhada(pessoaId){
-    var mt = mesaToda();
-    var soma = 0;
+    var mt = mesaToda(), soma = 0;
     Object.keys(mt.enviado).forEach(function(itemId){
       var participantes = participantesDe(itemId);
-      if (participantes.indexOf(pessoaId) !== -1){
-        soma += mt.enviado[itemId] / participantes.length;
-      }
+      if (participantes.indexOf(pessoaId) !== -1) soma += mt.enviado[itemId] / participantes.length;
     });
     return soma;
   }
@@ -1310,405 +1033,213 @@
     if (Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
     return n.toFixed(2).replace(/0$/, "").replace(".", ",");
   }
-
-  function pintarOutroLado(){
-    var cabeca = fmtMesa(estado.mesa) +
-      (estado.horaUltimoEnvio ? " · última rodada " + estado.horaUltimoEnvio : "");
-    $$("[data-bilhete-cabeca]").forEach(function(el){ el.textContent = cabeca; });
-
-    ["bar", "cozinha"].forEach(function(estacao){
-      var caixaGrupos = $('[data-bilhete-grupos="' + estacao + '"]');
-      var grupos = estado.pessoas.filter(function(p){
-        return ITENS.some(function(i){
-          return i.estacao === estacao && (p.enviado[i.id] || 0) > 0;
-        });
+  function linhasItens(mapa, rotuloQtd){
+    return ITENS.filter(function(i){ return (mapa[i.id]||0) > 0; }).map(function(item){
+      return "<li><span class=\"q\">" + (rotuloQtd ? rotuloQtd(item) : mapa[item.id] + "x") +
+        "</span><span>" + item.nome + "</span></li>";
+    }).join("");
+  }
+  function grupoHtml(p, extra){
+    var itens = totalDe(p.enviado);
+    var lista = linhasItens(p.enviado);
+    var obs = p.obsEnviadas.length
+      ? '<p class="obs">' + p.obsEnviadas.map(escapar).join("<br>") + "</p>" : "";
+    return '<article class="grupo-comanda' + (p.especial?" especial":"") + '">' +
+      '<div class="topo">' + avatarHtml(p) + "<strong>" + escapar(p.nome) + "</strong>" +
+      '<span class="total-tag">' + itens + (itens===1?" item":" itens") + "</span></div>" +
+      (lista ? "<ul>" + lista + "</ul>" : '<p class="vazio">Nada pedido ainda.</p>') +
+      obs + (extra || "") + "</article>";
+  }
+  function abrirComanda(vista){
+    if (vista) estado.comandaVista = vista;
+    pintarComanda();
+    irPara("comanda");
+  }
+  function pintarComanda(){
+    var total = totalMesa();
+    var opcoes = [{id:"mesa-inteira", nome:"Mesa inteira", sub: fmtMesa(estado.mesa) + " toda", itens: total, cor:"#2E2118", especial:false}]
+      .concat(estado.pessoas.map(function(p){
+        return {id:p.id, nome:p.nome, sub: metaPessoa(p), itens: totalDe(p.enviado), cor:p.cor, especial:p.especial, pessoa:p};
+      }));
+    $("#opcoesComanda").innerHTML = opcoes.map(function(o){
+      var sel = estado.comandaVista === o.id;
+      var avatar = o.pessoa ? avatarHtml(o.pessoa)
+        : '<span class="avatar" style="background:#2E2118" aria-hidden="true">*</span>';
+      return '<button type="button" class="opcao-comanda' + (sel?" sel":"") + (o.especial?" especial":"") + '"' +
+        ' data-vista="' + o.id + '" aria-pressed="' + (sel?"true":"false") + '">' +
+        avatar +
+        '<span class="quem"><strong>' + escapar(o.nome) + "</strong><small>" + escapar(o.sub) + "</small></span>" +
+        '<span class="badge">' + o.itens + "</span></button>";
+    }).join("");
+    $$("[data-vista]").forEach(function(b){
+      b.addEventListener("click", function(){
+        estado.comandaVista = b.dataset.vista;
+        pintarComanda();
       });
-      if (!grupos.length){
-        caixaGrupos.innerHTML = '<p class="vazio">' +
-          (estacao === "bar" ? "Nada para o bar ainda." : "Nada para a cozinha ainda.") + "</p>";
-      } else {
-        caixaGrupos.innerHTML = grupos.map(function(p){
-          var linhas = ITENS.filter(function(i){
-            return i.estacao === estacao && (p.enviado[i.id] || 0) > 0;
-          });
-          return '<div class="grupo-bilhete">' +
-            '<p class="quem-bilhete"><span class="ponto" style="background:' + p.cor + '"></span>' +
-              escapar(fmtMesa(estado.mesa) + " · " + p.nome) + "</p>" +
-            "<ul>" + linhas.map(function(item){
-              return '<li><span class="q">' + p.enviado[item.id] + "x</span><span>" + item.nome + "</span></li>";
-            }).join("") + "</ul></div>";
+    });
+
+    var detalhe = $("#detalheComanda");
+    if (estado.comandaVista === "mesa-inteira"){
+      var html = estado.pessoas.map(function(p){ return grupoHtml(p); }).join("");
+      var mt = mesaToda();
+      var compartilhados = ITENS.filter(function(i){ return (mt.enviado[i.id]||0) > 0; });
+      if (compartilhados.length && pessoasReais().length > 1){
+        html += '<h3 class="secao-titulo" style="font-size:1.15rem;margin:22px 0 12px">Dividir o da mesa toda</h3>';
+        html += compartilhados.map(function(item){
+          var qtd = mt.enviado[item.id];
+          var participantes = participantesDe(item.id);
+          return '<article class="item-dividir"><div class="topo">' +
+            '<span class="qtd-tag">' + qtd + "x</span><strong>" + item.nome + "</strong></div>" +
+            '<p class="entre-rotulo">Dividir entre</p><div class="toggles-pessoas">' +
+            pessoasReais().map(function(p){
+              var dentro = participantes.indexOf(p.id) !== -1;
+              return '<button type="button" class="toggle-pessoa' + (dentro?" dentro":"") + '"' +
+                ' data-toggle-item="' + item.id + '" data-toggle-pessoa="' + p.id + '"' +
+                ' aria-pressed="' + (dentro?"true":"false") + '">' +
+                avatarHtml(p) + escapar(p.nome) + "</button>";
+            }).join("") + "</div>" +
+            '<p class="resultado">Cada um fica com ' + fracao(qtd, participantes.length) +
+            " deste item</p></article>";
+        }).join("");
+        html += pessoasReais().map(function(p){
+          var proprios = totalDe(p.enviado);
+          var parte = parteCompartilhada(p.id);
+          return '<article class="grupo-comanda"><div class="topo">' + avatarHtml(p) +
+            "<strong>" + escapar(p.nome) + '</strong><span class="total-tag">' +
+            fmtEquiv(proprios + parte) + " itens no total</span></div>" +
+            '<p class="obs">' + proprios + (proprios===1?" item próprio":" itens próprios") +
+            " + " + fmtEquiv(parte) + " do compartilhado</p></article>";
         }).join("");
       }
-      $$('[data-status="' + estacao + '"] button').forEach(function(b){
-        b.className = b.dataset.st === estado.status[estacao] ? "ativo-" + b.dataset.st : "";
-        b.setAttribute("aria-pressed", b.dataset.st === estado.status[estacao] ? "true" : "false");
+      detalhe.innerHTML = html;
+      $$("[data-toggle-item]", detalhe).forEach(function(b){
+        b.addEventListener("click", function(){
+          alternarParticipante(b.dataset.toggleItem, b.dataset.togglePessoa);
+        });
       });
-    });
-
-    var todasObs = [];
-    estado.pessoas.forEach(function(p){
-      p.obsEnviadas.forEach(function(o){
-        todasObs.push({ pessoa: p.nome, cor: p.cor, texto: o });
-      });
-    });
-    $("#obsGerais").innerHTML = todasObs.length
-      ? '<div class="bilhete" style="margin-top:16px;box-shadow:5px 5px 0 #F6C453">' +
-          '<p class="rotulo" style="font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a7460;margin:0 0 8px">Observações da mesa</p>' +
-          todasObs.map(function(o){
-            return '<p style="margin:4px 0;font-weight:700">' +
-              '<span class="ponto" style="display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--tinta);background:' + o.cor + ';vertical-align:-1px;margin-right:7px"></span>' +
-              escapar(o.pessoa) + ": " + escapar(o.texto) + "</p>";
-          }).join("") + "</div>"
-      : "";
-
-    // Caixa
-    var totalItens = estado.pessoas.reduce(function(s, p){ return s + totalDe(p.enviado); }, 0);
-    var totalRodadas = estado.pessoas.reduce(function(s, p){ return s + p.rodadas; }, 0);
-    $("#caixaPessoas").textContent = pessoasReais().length;
-    $("#caixaItens").textContent = totalItens;
-    $("#caixaRodadas").textContent = totalRodadas;
-
-    var banner = $("#caixaBanner");
-    banner.classList.toggle("aberta", estado.mesaFechada);
-    banner.textContent = estado.mesaFechada
-      ? fmtMesa(estado.mesa) + " fechada · divisão pronta para o pagamento"
-      : "";
-    $("#btnFecharMesa").textContent = estado.mesaFechada
-      ? "Reabrir a " + fmtMesa(estado.mesa)
-      : "Fechar a mesa inteira";
-
-    var mt = mesaToda();
-    var compartilhados = totalDe(mt.enviado);
-    $("#caixaLinhas").innerHTML = estado.pessoas.map(function(p){
-      var itens = totalDe(p.enviado);
-      var meta, acao;
-      if (p.especial){
-        if (compartilhados === 0){
-          meta = "Nada pedido junto ainda";
-          acao = '<button type="button" class="acao" data-caixa-dividir disabled>Dividir</button>';
-        } else if (estado.divisaoConfirmada){
-          meta = compartilhados + (compartilhados === 1 ? " item dividido" : " itens divididos") + " entre a mesa";
-          acao = '<button type="button" class="acao" data-caixa-dividir>Ver a divisão</button>';
-        } else {
-          meta = compartilhados + (compartilhados === 1 ? " item" : " itens") + " esperando divisão";
-          acao = '<button type="button" class="acao" data-caixa-dividir>Dividir agora</button>';
-        }
-      } else {
-        var parte = parteCompartilhada(p.id);
-        meta = itens + (itens === 1 ? " item próprio" : " itens próprios") +
-          (parte > 0 ? " + " + fmtEquiv(parte) + " do compartilhado" : "") +
-          " · " + p.rodadas + (p.rodadas === 1 ? " rodada" : " rodadas");
-        acao = p.fechada
-          ? '<button type="button" class="acao" data-caixa-reabrir="' + p.id + '">Reabrir conta</button>'
-          : '<button type="button" class="acao" data-caixa-fechar="' + p.id + '">Fechar conta de ' + escapar(p.nome) + "</button>";
+    } else {
+      var p = pessoaPorId(estado.comandaVista) || ativa();
+      var extra = "";
+      if (!p.especial && totalDe(mesaToda().enviado) > 0){
+        extra = '<p class="campo-rotulo">Da mesa toda, para dividir</p><ul>' +
+          linhasItens(mesaToda().enviado, function(item){
+            var participantes = participantesDe(item.id);
+            return participantes.indexOf(p.id) !== -1
+              ? fracao(mesaToda().enviado[item.id], participantes.length)
+              : "0";
+          }) + "</ul>" +
+          '<p class="obs">Sua parte do compartilhado: ' + fmtEquiv(parteCompartilhada(p.id)) + " itens</p>";
       }
-      return '<div class="caixa-linha' + (p.especial ? " especial" : "") + (p.fechada ? " fechada" : "") + '">' +
-        avatarHtml(p) +
-        '<span class="quem"><strong>' + escapar(p.nome) + "</strong><small>" + escapar(meta) + "</small></span>" +
-        '<span class="estado-tag">' + (p.fechada ? "Fechada" : "Aberta") + "</span>" +
-        acao + "</div>";
-    }).join("");
-
-    $$("[data-caixa-fechar]").forEach(function(b){
-      b.addEventListener("click", function(){ fecharContaPessoa(b.dataset.caixaFechar); });
-    });
-    $$("[data-caixa-reabrir]").forEach(function(b){
-      b.addEventListener("click", function(){ reabrirContaPessoa(b.dataset.caixaReabrir); });
-    });
-    $$("[data-caixa-dividir]").forEach(function(b){
-      b.addEventListener("click", abrirDivisao);
-    });
-
-    $("#confTexto").innerHTML =
-      '<span class="detalhe">' + escapar(fmtMesa(estado.mesa) + ", comanda de " + estado.ultimaPessoa) + ".</span> " +
-      "O bar e a cozinha já receberam. Agora é só esperar o garçom trazer.";
-  }
-
-  /* ---------- fechar e reabrir contas ---------- */
-  function fecharContaPessoa(id){
-    var p = pessoaPorId(id);
-    if (!p || p.especial) return;
-    p.fechada = true;
-    if (estado.ativaId === id){
-      var aberta = estado.pessoas.filter(function(x){ return !x.fechada; })[0];
-      if (aberta) estado.ativaId = aberta.id;
+      detalhe.innerHTML = grupoHtml(p, extra);
     }
-    pintarComandas();
-    pintarCardapio();
-    pintarOutroLado();
-    toast("Conta de " + p.nome + " fechada na " + fmtMesa(estado.mesa) +
-      ". O resto da mesa continua pedindo normalmente.");
-  }
-  function reabrirContaPessoa(id){
-    var p = pessoaPorId(id);
-    if (!p) return;
-    p.fechada = false;
-    estado.mesaFechada = false;
-    pintarComandas();
-    pintarOutroLado();
-    toast("Conta de " + p.nome + " reaberta na " + fmtMesa(estado.mesa) + ".");
-  }
-  function fecharMesaInteira(){
-    if (estado.mesaFechada){
-      estado.pessoas.forEach(function(p){ p.fechada = false; });
-      estado.mesaFechada = false;
-      pintarComandas();
-      pintarOutroLado();
-      toast(fmtMesa(estado.mesa) + " reaberta. Todo mundo pode pedir de novo.");
-      return;
-    }
-    var tinhaCompartilhado = totalDe(mesaToda().enviado) > 0 && !estado.divisaoConfirmada;
-    estado.pessoas.forEach(function(p){ p.fechada = true; });
-    estado.mesaFechada = true;
-    if (tinhaCompartilhado) estado.divisaoConfirmada = true;
-    pintarComandas();
-    pintarCardapio();
-    pintarOutroLado();
-    toast(tinhaCompartilhado
-      ? fmtMesa(estado.mesa) + " fechada. O pedido da mesa toda foi dividido do jeito que estava na tela de divisão."
-      : fmtMesa(estado.mesa) + " fechada inteira, pronta para o garçom receber.");
-  }
-
-  /* ---------- divisão da conta ---------- */
-  function fracao(qtd, n){
-    if (qtd % n === 0) return String(qtd / n);
-    var a = qtd, b = n;
-    while (b){ var t = a % b; a = b; b = t; }
-    return (qtd / a) + "/" + (n / a);
-  }
-  function abrirDivisao(){
-    pintarDivisao();
-    irPara(5);
-  }
-  function pintarDivisao(){
-    var mt = mesaToda();
-    var compartilhados = ITENS.filter(function(i){ return (mt.enviado[i.id] || 0) > 0; });
-    var reais = pessoasReais();
-
-    $("#divIntro").textContent = compartilhados.length
-      ? "Divida item por item o que foi pedido junto."
-      : "Nada pedido junto ainda. Abaixo, quem pediu o quê.";
-
-    $("#divSecaoCompartilhados").style.display = compartilhados.length ? "" : "none";
-    $("#divCompartilhados").innerHTML = compartilhados.map(function(item){
-      var qtd = mt.enviado[item.id];
-      var participantes = participantesDe(item.id);
-      return '<article class="item-dividir">' +
-        '<div class="topo"><span class="qtd-tag">' + qtd + "x</span><strong>" + item.nome + "</strong>" +
-        '<span class="selo ' + (item.estacao === "bar" ? "" : "azul") + '">' +
-          (item.estacao === "bar" ? "Bar" : "Cozinha") + "</span></div>" +
-        '<p class="entre-rotulo">Dividir entre</p>' +
-        '<div class="toggles-pessoas">' + reais.map(function(p){
-          var dentro = participantes.indexOf(p.id) !== -1;
-          return '<button type="button" class="toggle-pessoa' + (dentro ? " dentro" : "") + '"' +
-            ' data-toggle-item="' + item.id + '" data-toggle-pessoa="' + p.id + '"' +
-            ' aria-pressed="' + (dentro ? "true" : "false") + '">' +
-            avatarHtml(p) + escapar(p.nome) + "</button>";
-        }).join("") + "</div>" +
-        '<p class="resultado">Cada um fica com ' + fracao(qtd, participantes.length) +
-          (qtd / participantes.length === 1 ? " item" : " deste item") +
-          " · dividido entre " + participantes.length +
-          (participantes.length === 1 ? " pessoa" : " pessoas") + "</p>" +
-        "</article>";
-    }).join("");
-
-    $$("[data-toggle-item]").forEach(function(b){
-      b.addEventListener("click", function(){
-        alternarParticipante(b.dataset.toggleItem, b.dataset.togglePessoa);
-      });
-    });
-
-    $("#divPessoas").innerHTML = reais.map(function(p){
-      var proprios = ITENS.filter(function(i){ return (p.enviado[i.id] || 0) > 0; });
-      var totalProprios = totalDe(p.enviado);
-      var parte = parteCompartilhada(p.id);
-      var linhasProprias = proprios.map(function(item){
-        return '<li><span class="q">' + p.enviado[item.id] + "x</span><span>" + item.nome +
-          '</span><small>' + (item.estacao === "bar" ? "bar" : "cozinha") + " · comanda de " + escapar(p.nome) + "</small></li>";
-      }).join("");
-      var linhasParte = compartilhados.filter(function(item){
-        return participantesDe(item.id).indexOf(p.id) !== -1;
-      }).map(function(item){
-        var participantes = participantesDe(item.id);
-        return '<li><span class="q">' + fracao(mt.enviado[item.id], participantes.length) + "</span><span>" +
-          item.nome + '</span><small>parte do compartilhado, entre ' + participantes.length + "</small></li>";
-      }).join("");
-      var lista = (linhasProprias + linhasParte) ||
-        '<li><span style="font-weight:600;color:#8a7460">Nada lançado para ' + escapar(p.nome) + " ainda.</span></li>";
-      return '<article class="resumo-pessoa">' +
-        '<div class="topo">' + avatarHtml(p) + "<strong>" + escapar(p.nome) +
-          (p.fechada ? " · conta fechada" : "") + "</strong>" +
-        '<span class="total-tag">' + fmtEquiv(totalProprios + parte) + " itens no total</span></div>" +
-        "<ul>" + lista + "</ul>" +
-        '<p class="contas"><strong>' + totalProprios + "</strong> " +
-          (totalProprios === 1 ? "item próprio" : "itens próprios") +
-          " + <strong>" + fmtEquiv(parte) + "</strong> do compartilhado = <strong>" +
-          fmtEquiv(totalProprios + parte) + "</strong> itens equivalentes para " + escapar(p.nome) + ".</p>" +
-        "</article>";
-    }).join("");
-
-    $("#btnConfirmarDivisao").textContent = compartilhados.length
-      ? (estado.divisaoConfirmada ? "Divisão confirmada, voltar ao caixa" : "Confirmar a divisão")
-      : "Voltar para o caixa";
   }
   function alternarParticipante(itemId, pessoaId){
     var atuais = participantesDe(itemId).slice();
     var idx = atuais.indexOf(pessoaId);
     if (idx !== -1){
-      if (atuais.length === 1){
-        toast("Pelo menos uma pessoa precisa ficar com este item.");
-        return;
-      }
+      if (atuais.length === 1){ toast("Pelo menos uma pessoa fica com este item."); return; }
       atuais.splice(idx, 1);
     } else {
       atuais.push(pessoaId);
     }
     estado.divisoes[itemId] = atuais;
-    estado.divisaoConfirmada = false;
-    pintarDivisao();
-  }
-  function confirmarDivisao(){
-    var compartilhados = totalDe(mesaToda().enviado);
-    if (compartilhados > 0 && !estado.divisaoConfirmada){
-      estado.divisaoConfirmada = true;
-      pintarOutroLado();
-      toast("Divisão confirmada na " + fmtMesa(estado.mesa) +
-        ". No caixa, cada pessoa já aparece com a parte dela.");
-    }
-    pintarOutroLado();
-    irPara(4);
+    pintarComanda();
   }
 
-  /* ---------- reiniciar ---------- */
-  function reiniciar(){
-    pessoasIniciais();
-    estado.divisoes = {};
-    estado.divisaoConfirmada = false;
-    estado.mesaFechada = false;
-    estado.horaUltimoEnvio = "";
-    estado.ultimaPessoa = "";
-    estado.status = { bar: "preparando", cozinha: "preparando" };
-    $("#inputNovaPessoaChegada").value = "";
-    $("#obsPedido").value = "";
-    pintarMesa();
-    pintarComandas();
-    pintarCardapio();
-    irPara(1);
-    toast("Demonstração reiniciada na " + fmtMesa(estado.mesa) + ".");
+  /* ----- chamar garçom ----- */
+  function chamarGarcom(motivo){
+    estado.garcom = {motivo: motivo, hora: horaAgora()};
+    fecharFolha("#veuGarcom");
+    pintarAvisos();
+    if (estado.tela !== "mesa") irPara("mesa");
+    toast("Garçom chamado na " + fmtMesa(estado.mesa) + ": " + motivo.toLowerCase() + ".");
   }
 
-  /* ---------- folhas: demo da tag e nova pessoa ---------- */
+  /* ----- folhas ----- */
+  function abrirFolha(sel){ $(sel).classList.add("aberto"); }
+  function fecharFolha(sel){ $(sel).classList.remove("aberto"); }
   function montarGradeDemo(){
     var grade = $("#gradeMesasDemo");
     grade.innerHTML = "";
-    for (var n = 1; n <= 12; n++){
+    for (var n=1;n<=12;n++){
       (function(n){
         var b = document.createElement("button");
         b.type = "button";
         b.className = "mesa-btn";
         b.dataset.mesa = n;
-        b.innerHTML = (n < 10 ? "0" + n : n) + "<small>tag da mesa</small>";
+        b.innerHTML = (n<10?"0"+n:n) + "<small>tag da mesa</small>";
         b.setAttribute("aria-label", "Simular a tag da " + fmtMesa(n));
         b.addEventListener("click", function(){
-          var antiga = estado.mesa;
           estado.mesa = n;
           pintarMesa();
           pintarComandas();
-          if (estado.tela === 3) pintarRevisao();
-          if (estado.tela === 4) pintarOutroLado();
-          if (estado.tela === 5) pintarDivisao();
+          pintarAvisos();
           fecharFolha("#veuDemo");
-          if (antiga !== n){
-            toast("Demonstração: tag da " + fmtMesa(n) + " simulada.");
-          }
+          toast("Tag da " + fmtMesa(n) + " simulada.");
         });
         grade.appendChild(b);
       })(n);
     }
   }
-  function abrirFolha(sel){ $(sel).classList.add("aberto"); }
-  function fecharFolha(sel){ $(sel).classList.remove("aberto"); }
 
-  var destinoNovaPessoa = "cardapio";
-  function pedirNovaPessoa(destino){
-    destinoNovaPessoa = destino;
-    $("#tituloPessoa").textContent = "Nova comanda na " + fmtMesa(estado.mesa);
-    $("#textoPessoa").textContent =
-      "Ela entra na mesma mesa, com a comanda dela.";
-    $("#inputNovaPessoa").value = "";
-    abrirFolha("#veuPessoa");
-    setTimeout(function(){ $("#inputNovaPessoa").focus(); }, 60);
-  }
-  function confirmarNovaPessoa(){
-    var nome = $("#inputNovaPessoa").value;
-    var destino = destinoNovaPessoa;
-    var p = adicionarPessoa(nome, destino === "cardapio" ? "cardapio" : "ficar");
-    if (p) fecharFolha("#veuPessoa");
-  }
-
-  /* ---------- ligações ---------- */
+  /* ----- ligações ----- */
   montarGradeDemo();
   montarItens();
   pintarMesa();
   pintarComandas();
   pintarCardapio();
-  irPara(1);
+  pintarAvisos();
+  irPara("mesa");
 
-  $("#btnAbrirCardapio").addEventListener("click", function(){ irPara(2); });
-  $("#btnAddChegada").addEventListener("click", function(){
-    var input = $("#inputNovaPessoaChegada");
-    if (adicionarPessoa(input.value, "ficar")) input.value = "";
+  $("#btnPedir").addEventListener("click", function(){ irPara("cardapio"); });
+  $("#btnVerComanda").addEventListener("click", function(){ abrirComanda("mesa-inteira"); });
+  $("#btnAvisoVerComanda").addEventListener("click", function(){ abrirComanda("mesa-inteira"); });
+  $("#btnAvisoFechar").addEventListener("click", function(){
+    estado.ultimoPedido = null;
+    pintarAvisos();
   });
-  $("#inputNovaPessoaChegada").addEventListener("keydown", function(ev){
-    if (ev.key === "Enter"){
-      ev.preventDefault();
-      $("#btnAddChegada").click();
-    }
+  $("#btnChamarGarcom").addEventListener("click", function(){ abrirFolha("#veuGarcom"); });
+  $("#btnComandaGarcom").addEventListener("click", function(){ abrirFolha("#veuGarcom"); });
+  $("#btnCancelarGarcom").addEventListener("click", function(){ fecharFolha("#veuGarcom"); });
+  $$("[data-motivo]").forEach(function(b){
+    b.addEventListener("click", function(){ chamarGarcom(b.dataset.motivo); });
   });
-  $("#btnAddPessoaCardapio").addEventListener("click", function(){ pedirNovaPessoa("cardapio"); });
-  $("#btnAddPessoaFim").addEventListener("click", function(){ pedirNovaPessoa("cardapio"); });
-  $("#btnAddPessoaDivisao").addEventListener("click", function(){ pedirNovaPessoa("divisao"); });
-  $("#btnConfirmarPessoa").addEventListener("click", confirmarNovaPessoa);
+  $("#btnGarcomVeio").addEventListener("click", function(){
+    estado.garcom = null;
+    pintarAvisos();
+  });
+
+  $("#btnAddPessoa").addEventListener("click", function(){
+    var input = $("#inputNovaPessoa");
+    if (adicionarPessoa(input.value)) input.value = "";
+  });
   $("#inputNovaPessoa").addEventListener("keydown", function(ev){
-    if (ev.key === "Enter"){
-      ev.preventDefault();
-      confirmarNovaPessoa();
-    }
+    if (ev.key === "Enter"){ ev.preventDefault(); $("#btnAddPessoa").click(); }
+  });
+  $("#btnAddPessoaCardapio").addEventListener("click", function(){
+    $("#inputNovaPessoaFolha").value = "";
+    abrirFolha("#veuPessoa");
+    setTimeout(function(){ $("#inputNovaPessoaFolha").focus(); }, 60);
+  });
+  $("#btnConfirmarPessoa").addEventListener("click", function(){
+    if (adicionarPessoa($("#inputNovaPessoaFolha").value)) fecharFolha("#veuPessoa");
+  });
+  $("#inputNovaPessoaFolha").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ ev.preventDefault(); $("#btnConfirmarPessoa").click(); }
   });
   $("#btnCancelarPessoa").addEventListener("click", function(){ fecharFolha("#veuPessoa"); });
 
-  $("#btnVerPedido").addEventListener("click", function(){
-    pintarRevisao();
-    irPara(3);
-  });
-  $("#btnVoltarCardapio").addEventListener("click", function(){ irPara(2); });
+  $("#btnVoltarMesa").addEventListener("click", function(){ irPara("mesa"); });
+  $("#btnVoltarMesa2").addEventListener("click", function(){ irPara("mesa"); });
+  $("#btnVerPedido").addEventListener("click", function(){ pintarRevisao(); irPara("revisar"); });
+  $("#btnVoltarCardapio2").addEventListener("click", function(){ irPara("cardapio"); });
+  $("#btnPedirMaisCoisa").addEventListener("click", function(){ irPara("cardapio"); });
   $("#btnEnviar").addEventListener("click", enviarPedido);
-  $("#btnPedirMais").addEventListener("click", function(){
-    if (ativa().fechada){
-      var aberta = estado.pessoas.filter(function(x){ return !x.fechada; })[0];
-      if (!aberta){
-        toast("A " + fmtMesa(estado.mesa) + " está fechada. Reabra a mesa ou uma conta no caixa para pedir de novo.");
-        return;
-      }
-      estado.ativaId = aberta.id;
-      pintarComandas();
-      pintarCardapio();
-    }
-    irPara(2);
-    toast("Nova rodada na comanda de " + ativa().nome + ", na " + fmtMesa(estado.mesa) + ".");
-  });
-  $("#btnDividir").addEventListener("click", abrirDivisao);
-  $("#btnConfirmarDivisao").addEventListener("click", confirmarDivisao);
-  $("#btnVoltarDivisao").addEventListener("click", function(){
-    pintarOutroLado();
-    irPara(4);
-  });
-  $("#btnFecharMesa").addEventListener("click", fecharMesaInteira);
-  $("#btnReiniciar").addEventListener("click", reiniciar);
+  $("#btnComandaPedir").addEventListener("click", function(){ irPara("cardapio"); });
 
   $("#btnDemoTag").addEventListener("click", function(){ abrirFolha("#veuDemo"); });
   $("#btnFecharDemo").addEventListener("click", function(){ fecharFolha("#veuDemo"); });
-  ["#veuDemo", "#veuPessoa"].forEach(function(sel){
+  ["#veuDemo", "#veuPessoa", "#veuGarcom"].forEach(function(sel){
     $(sel).addEventListener("click", function(ev){
       if (ev.target === this) fecharFolha(sel);
     });
@@ -1717,19 +1248,8 @@
     if (ev.key === "Escape"){
       fecharFolha("#veuDemo");
       fecharFolha("#veuPessoa");
+      fecharFolha("#veuGarcom");
     }
-  });
-
-  $$("[data-status]").forEach(function(grupo){
-    var estacao = grupo.dataset.status;
-    $$("button", grupo).forEach(function(b){
-      b.addEventListener("click", function(){
-        estado.status[estacao] = b.dataset.st;
-        pintarOutroLado();
-        var rotulos = { preparando: "preparando", pronto: "pronto para entregar", entregue: "entregue na mesa" };
-        toast((estacao === "bar" ? "Bar" : "Cozinha") + ": " + rotulos[b.dataset.st] + ".");
-      });
-    });
   });
 
   function irCategoria(alvo){
@@ -1737,7 +1257,7 @@
     $("#abaComecar").className = "aba" + (comecar ? " ativa-comecar" : "");
     $("#abaConsertar").className = "aba" + (!comecar ? " ativa-consertar" : "");
     document.getElementById(comecar ? "catComecar" : "catConsertar")
-      .scrollIntoView({ behavior: "smooth", block: "start" });
+      .scrollIntoView({behavior:"smooth", block:"start"});
   }
   $("#abaComecar").addEventListener("click", function(){ irCategoria("comecar"); });
   $("#abaConsertar").addEventListener("click", function(){ irCategoria("consertar"); });
