@@ -682,30 +682,110 @@
   ITENS.forEach(function(i){ porId[i.id] = i; });
 
   var CORES = ["#E94E9B", "#2E5AAC", "#2F7D4F", "#D63A2F", "#C97F16", "#7B3FA0"];
-  var seqPessoa = 0;
-  function novaPessoa(nome, especial){
-    seqPessoa += 1;
+  function novaPessoa(nome, especial, existentes){
+    existentes = existentes || [];
+    var reais = 0, maior = 0;
+    existentes.forEach(function(p){
+      if (!p.especial) reais += 1;
+      var m = /^p(\d+)$/.exec(p.id || "");
+      if (m) maior = Math.max(maior, parseInt(m[1], 10));
+    });
     return {
-      id: especial ? "mesa-toda" : "p" + seqPessoa,
+      id: especial ? "mesa-toda" : "p" + (maior + 1),
       nome: nome, especial: !!especial,
-      cor: especial ? "#7B3FA0" : CORES[(seqPessoa - 1) % CORES.length],
+      cor: especial ? "#7B3FA0" : CORES[reais % CORES.length],
       carrinho: {}, obsItens: {}, enviado: {}, obsEnviadas: [], rodadas: 0
     };
   }
 
-  var estado = {
-    tela: "mesa", mesa: 7, pessoas: [], ativaId: "",
-    comandaVista: "mesa-inteira", divisoes: {},
-    ultimoPedido: null, garcom: null
-  };
-  (function iniciar(){
-    var voce = novaPessoa("Você", false);
-    estado.pessoas = [voce, novaPessoa("Mesa toda", true)];
-    estado.ativaId = voce.id;
-  })();
+  /* Cada tag tem a sua comanda: o estado de uma mesa nunca entra em outra.
+     Fica guardado por numero de mesa, para voltar a tag e achar tudo igual. */
+  var memoriaMesas = {};
+  function chaveMesa(n){ return "estrago-cardapio-mesa-" + n + ":v1"; }
+  function lerMesaSalva(n){
+    try {
+      var bruto = window.localStorage.getItem(chaveMesa(n));
+      if (bruto) return JSON.parse(bruto);
+    } catch (e) { /* sem armazenamento: vale a memoria da sessao */ }
+    return memoriaMesas[n] || null;
+  }
+  function gravarMesaSalva(n, dados){
+    var copia = JSON.parse(JSON.stringify(dados));
+    memoriaMesas[n] = copia;
+    try {
+      window.localStorage.setItem(chaveMesa(n), JSON.stringify(copia));
+    } catch (e) { /* idem */ }
+  }
+  function mapaSeguro(m){
+    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+  }
+  function estadoNovo(n){
+    var voce = novaPessoa("Você", false, []);
+    return {
+      tela: "mesa", mesa: n,
+      pessoas: [voce, novaPessoa("Mesa toda", true, [voce])],
+      ativaId: voce.id, comandaVista: "mesa-inteira", divisoes: {},
+      ultimoPedido: null, garcom: null, obsPedido: ""
+    };
+  }
+  function carregarMesa(n){
+    var salvo = lerMesaSalva(n);
+    if (!salvo || !Array.isArray(salvo.pessoas)) return estadoNovo(n);
+    var pessoas = salvo.pessoas.filter(function(p){
+      return p && typeof p.id === "string" && typeof p.nome === "string" && p.nome;
+    }).map(function(p){
+      return {
+        id: p.id, nome: p.nome, especial: !!p.especial,
+        cor: typeof p.cor === "string" ? p.cor : "#E94E9B",
+        carrinho: mapaSeguro(p.carrinho), obsItens: mapaSeguro(p.obsItens),
+        enviado: mapaSeguro(p.enviado),
+        obsEnviadas: Array.isArray(p.obsEnviadas)
+          ? p.obsEnviadas.filter(function(o){ return typeof o === "string"; }) : [],
+        rodadas: typeof p.rodadas === "number" ? p.rodadas : 0
+      };
+    });
+    var reais = pessoas.filter(function(p){ return !p.especial; });
+    if (!reais.length) return estadoNovo(n);
+    if (!pessoas.some(function(p){ return p.especial; })){
+      pessoas.push(novaPessoa("Mesa toda", true, pessoas));
+    }
+    pessoas.sort(function(a, b){ return (a.especial ? 1 : 0) - (b.especial ? 1 : 0); });
+    var ids = pessoas.map(function(p){ return p.id; });
+    var divisoes = {};
+    Object.keys(mapaSeguro(salvo.divisoes)).forEach(function(itemId){
+      var lista = salvo.divisoes[itemId];
+      if (Array.isArray(lista)){
+        var validos = lista.filter(function(id){ return ids.indexOf(id) !== -1; });
+        if (validos.length) divisoes[itemId] = validos;
+      }
+    });
+    return {
+      tela: "mesa", mesa: n, pessoas: pessoas,
+      ativaId: ids.indexOf(salvo.ativaId) !== -1 ? salvo.ativaId : reais[0].id,
+      comandaVista: (salvo.comandaVista === "mesa-inteira" || ids.indexOf(salvo.comandaVista) !== -1)
+        ? salvo.comandaVista : "mesa-inteira",
+      divisoes: divisoes,
+      ultimoPedido: (salvo.ultimoPedido && typeof salvo.ultimoPedido.nome === "string")
+        ? {nome: salvo.ultimoPedido.nome, itens: salvo.ultimoPedido.itens || 0,
+           hora: salvo.ultimoPedido.hora || ""} : null,
+      garcom: (salvo.garcom && typeof salvo.garcom.motivo === "string")
+        ? {motivo: salvo.garcom.motivo, hora: salvo.garcom.hora || ""} : null,
+      obsPedido: typeof salvo.obsPedido === "string" ? salvo.obsPedido : ""
+    };
+  }
+  function salvarMesa(){
+    gravarMesaSalva(estado.mesa, {
+      pessoas: estado.pessoas, ativaId: estado.ativaId,
+      comandaVista: estado.comandaVista, divisoes: estado.divisoes,
+      ultimoPedido: estado.ultimoPedido, garcom: estado.garcom,
+      obsPedido: estado.obsPedido || ""
+    });
+  }
 
+  var mesaInicial = 7;
   var mesaParam = parseInt(new URLSearchParams(window.location.search).get("mesa"), 10);
-  if (!isNaN(mesaParam) && mesaParam >= 1 && mesaParam <= 99) estado.mesa = mesaParam;
+  if (!isNaN(mesaParam) && mesaParam >= 1 && mesaParam <= 99) mesaInicial = mesaParam;
+  var estado = carregarMesa(mesaInicial);
 
   function $(s, raiz){ return (raiz || document).querySelector(s); }
   function $$(s, raiz){ return Array.prototype.slice.call((raiz || document).querySelectorAll(s)); }
@@ -778,6 +858,7 @@
     });
     pintarBotaoPedir();
     atualizarBarra();
+    salvarMesa();
   }
   function pintarBotaoPedir(){
     var p = ativa();
@@ -803,6 +884,7 @@
     } else {
       ag.classList.remove("aberto");
     }
+    salvarMesa();
   }
 
   function selecionarPessoa(id){
@@ -863,6 +945,7 @@
     $("#rotuloPedindo").innerHTML = "Pedindo como <strong>" + escapar(ativa().nome) + "</strong> · " + escapar(fmtMesa(estado.mesa));
     pintarBotaoPedir();
     atualizarBarra();
+    salvarMesa();
   }
 
   function adicionarPessoa(nomeBruto){
@@ -873,7 +956,7 @@
       return null;
     }
     if (pessoasReais().length >= 12){ toast("A mesa já está cheia."); return null; }
-    var p = novaPessoa(nome, false);
+    var p = novaPessoa(nome, false, estado.pessoas);
     estado.pessoas.splice(estado.pessoas.length - 1, 0, p);
     estado.ativaId = p.id;
     pintarComandas();
@@ -916,6 +999,7 @@
       card.querySelector(".menos").addEventListener("click", function(){ mudarQtd(item.id, -1); });
       card.querySelector(".obs-item input").addEventListener("input", function(ev){
         ativa().obsItens[item.id] = ev.target.value;
+        salvarMesa();
       });
       destinos[item.estacao].appendChild(card);
     });
@@ -958,6 +1042,7 @@
   /* ----- revisar e enviar: volta para a tela inicial ----- */
   function pintarRevisao(){
     var p = ativa();
+    $("#obsPedido").value = estado.obsPedido || "";
     $("#revCabeca").textContent = fmtMesa(estado.mesa) + " · " + p.nome;
     var linhas = ITENS.filter(function(i){ return (p.carrinho[i.id]||0) > 0; });
     $("#revLinhas").innerHTML = linhas.length ? linhas.map(function(item){
@@ -992,6 +1077,7 @@
     p.rodadas += 1;
     p.carrinho = {};
     p.obsItens = {};
+    estado.obsPedido = "";
     $("#obsPedido").value = "";
     estado.ultimoPedido = {nome: p.nome, itens: itens, hora: horaAgora()};
     pintarCardapio();
@@ -1132,6 +1218,7 @@
       }
       detalhe.innerHTML = grupoHtml(p, extra);
     }
+    salvarMesa();
   }
   function alternarParticipante(itemId, pessoaId){
     var atuais = participantesDe(itemId).slice();
@@ -1158,6 +1245,28 @@
   /* ----- folhas ----- */
   function abrirFolha(sel){ $(sel).classList.add("aberto"); }
   function fecharFolha(sel){ $(sel).classList.remove("aberto"); }
+
+  /* Encostar em outra tag abre a tela inicial daquela mesa, com a comanda
+     dela do jeito que ficou. A mesa anterior fica guardada como estava. */
+  function trocarMesa(n){
+    salvarMesa();
+    if (n !== estado.mesa){
+      estado = carregarMesa(n);
+      $("#obsPedido").value = estado.obsPedido || "";
+      $("#inputNovaPessoa").value = "";
+      $("#inputNovaPessoaFolha").value = "";
+      try {
+        window.history.replaceState(null, "", "?mesa=" + (n < 10 ? "0" + n : n));
+      } catch (e) { /* o link segue como estava */ }
+    }
+    pintarMesa();
+    pintarComandas();
+    pintarCardapio();
+    pintarAvisos();
+    pintarComanda();
+    irPara("mesa");
+  }
+
   function montarGradeDemo(){
     var grade = $("#gradeMesasDemo");
     grade.innerHTML = "";
@@ -1170,10 +1279,7 @@
         b.innerHTML = (n<10?"0"+n:n) + "<small>tag da mesa</small>";
         b.setAttribute("aria-label", "Simular a tag da " + fmtMesa(n));
         b.addEventListener("click", function(){
-          estado.mesa = n;
-          pintarMesa();
-          pintarComandas();
-          pintarAvisos();
+          trocarMesa(n);
           fecharFolha("#veuDemo");
           toast("Tag da " + fmtMesa(n) + " simulada.");
         });
@@ -1185,11 +1291,22 @@
   /* ----- ligações ----- */
   montarGradeDemo();
   montarItens();
+  $("#obsPedido").value = estado.obsPedido || "";
   pintarMesa();
   pintarComandas();
   pintarCardapio();
   pintarAvisos();
+  pintarComanda();
   irPara("mesa");
+
+  $("#obsPedido").addEventListener("input", function(ev){
+    estado.obsPedido = ev.target.value;
+    salvarMesa();
+  });
+  window.addEventListener("beforeunload", salvarMesa);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden") salvarMesa();
+  });
 
   $("#btnPedir").addEventListener("click", function(){ irPara("cardapio"); });
   $("#btnVerComanda").addEventListener("click", function(){ abrirComanda("mesa-inteira"); });
