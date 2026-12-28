@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#E94E9B">
+<meta name="description" content="Demonstração do cardápio por NFC do Es.trago Bar: aproxima o celular da mesa, pede, e o pedido cai separado no bar e na cozinha.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23E94E9B'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23F7F0E6' font-family='Arial Black,Arial' font-weight='900'%3E*%3C/text%3E%3C/svg%3E">
+<title>Es.trago Bar · Cardápio da mesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --papel:#F7F0E6;
+    --papel-claro:#FFFDF7;
+    --rosa:#E94E9B;
+    --rosa-claro:#FBDCEC;
+    --roxo:#7B3FA0;
+    --azul:#2E5AAC;
+    --azul-claro:#DCE7F7;
+    --vermelho:#D63A2F;
+    --verde:#2F7D4F;
+    --tinta:#2E2118;
+    --sombra:5px 5px 0 var(--azul);
+    --raio:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--papel);
+    background-image:radial-gradient(rgba(46,33,24,.055) 1px, transparent 1.4px);
+    background-size:22px 22px;
+    color:var(--tinta);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
+    outline:3px solid var(--azul);outline-offset:2px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 120px}
+
+  /* Faixa de demonstração */
+  .demo-faixa{
+    background:var(--azul);color:#fff;text-align:center;
+    font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:9px 14px;
+  }
+  .demo-faixa strong{color:#FFD9EC}
+
+  /* Topo */
+  header.topo{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+    padding:18px 0 6px;
+  }
+  .assinatura{
+    font-family:"Titan One",system-ui,sans-serif;
+    font-size:clamp(1.35rem,5vw,1.9rem);letter-spacing:.02em;color:var(--rosa);
+    text-shadow:2px 2px 0 var(--azul-claro);
+    margin:0;line-height:1;
+  }
+  .assinatura .estrela{color:var(--roxo)}
+  .endereco{font-size:.85rem;font-weight:600;color:#5c4a3a;margin:2px 0 0}
+  .mesa-chip{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    background:var(--papel-claro);border:2px solid var(--tinta);border-radius:999px;
+    padding:5px 6px 5px 14px;font-weight:800;font-size:.92rem;
+    box-shadow:3px 3px 0 var(--rosa);
+  }
+  .mesa-chip button{
+    border:2px solid var(--tinta);background:var(--rosa-claro);border-radius:999px;
+    font-weight:800;font-size:.8rem;padding:6px 12px;min-height:36px;
+  }
+  .mesa-chip button:active{transform:translate(1px,1px)}
+
+  /* Etapas */
+  .etapas{
+    display:flex;gap:6px;margin:16px 0 22px;flex-wrap:wrap;
+  }
+  .etapa{
+    flex:1 1 0;min-width:70px;text-align:center;
+    border:2px solid var(--tinta);border-radius:12px;background:var(--papel-claro);
+    padding:8px 4px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+    color:#7a6753;
+  }
+  .etapa .num{
+    display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+    border:2px solid currentColor;margin-right:5px;font-size:.75rem;vertical-align:-6px;
+  }
+  .etapa.ativa{background:var(--rosa);color:#fff;box-shadow:3px 3px 0 var(--azul)}
+  .etapa.feita{background:var(--azul-claro);color:var(--azul)}
+
+  .tela{display:none}
+  .tela.aberta{display:block;animation:entra .28s ease both}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Xadrez da casa */
+  .xadrez{
+    height:16px;border:2px solid var(--tinta);border-radius:4px;
+    background:
+      repeating-conic-gradient(var(--vermelho) 0% 25%, #fff 0% 50%) 0 0/16px 16px;
+  }
+
+  /* Tela de chegada */
+  .chegada{
+    position:relative;overflow:hidden;
+    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:22px;
+    box-shadow:var(--sombra);padding:26px 20px 22px;margin-top:4px;
+  }
+  .sol{
+    position:absolute;top:-150px;right:-110px;width:340px;height:340px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg, rgba(233,78,155,.20) 0deg 9deg, rgba(233,78,155,0) 9deg 18deg);
+    pointer-events:none;
+  }
+  .nfc-linha{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--azul);
+    text-transform:uppercase;letter-spacing:.07em;font-size:.8rem;position:relative}
+  .nfc-linha svg{flex:none}
+  .frase{
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(2.1rem,9vw,4rem);line-height:.98;margin:12px 0 8px;position:relative;
+  }
+  .frase .r{color:var(--rosa)} .frase .x{color:var(--roxo)} .frase .a{color:var(--azul)}
+  .chegada p.lead{max-width:34rem;font-size:1.02rem;margin:0 0 20px;position:relative}
+  .campo-rotulo{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;margin:18px 0 8px;position:relative}
+  .mesas{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;position:relative}
+  @media (max-width:430px){.mesas{grid-template-columns:repeat(4,1fr)}}
+  .mesa-btn{
+    min-height:48px;border:2px solid var(--tinta);border-radius:12px;background:#fff;
+    font-weight:800;font-size:1rem;padding:6px 0;
+  }
+  .mesa-btn small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a7460}
+  .mesa-btn.sel{background:var(--azul);color:#fff;box-shadow:3px 3px 0 var(--rosa)}
+  .mesa-btn.sel small{color:#C9D9F2}
+  input[type="text"],textarea{
+    width:100%;border:2px solid var(--tinta);border-radius:12px;background:#fff;
+    padding:13px 14px;font-size:1rem;position:relative;
+  }
+  input::placeholder,textarea::placeholder{color:#9a8570}
+  .botao-grande{
+    display:block;width:100%;margin-top:22px;position:relative;
+    background:var(--rosa);color:#fff;border:2.5px solid var(--tinta);border-radius:16px;
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;
+    font-size:clamp(1.05rem,4.5vw,1.35rem);padding:16px 18px;min-height:60px;
+    box-shadow:5px 5px 0 var(--azul);
+  }
+  .botao-grande:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--azul)}
+  .botao-grande:disabled{background:#CBBBA6;box-shadow:5px 5px 0 #A08B74;cursor:not-allowed}
+  .nota-demo{font-size:.86rem;color:#6b5744;margin:12px 2px 0;position:relative}
+
+  .como-funciona{margin:26px 0 0}
+  .como-funciona h2,.secao-titulo{
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(1.35rem,5.5vw,2rem);line-height:1.05;margin:0 0 6px;
+  }
+  .jornada{display:grid;gap:10px;margin-top:14px}
+  @media (min-width:760px){.jornada{grid-template-columns:repeat(4,1fr)}}
+  .passo{
+    background:var(--papel-claro);border:2px solid var(--tinta);border-radius:var(--raio);
+    padding:14px;box-shadow:4px 4px 0 var(--rosa-claro);
+  }
+  .passo .n{
+    font-family:"Titan One",system-ui,sans-serif;font-size:1.5rem;color:var(--rosa);
+    line-height:1;
+  }
+  .passo:nth-child(2) .n{color:var(--roxo)}
+  .passo:nth-child(3) .n{color:var(--azul)}
+  .passo:nth-child(4) .n{color:var(--verde)}
+  .passo h3{margin:6px 0 4px;font-size:1rem}
+  .passo p{margin:0;font-size:.9rem;color:#57463a}
+  .cartao-mesa{
+    margin-top:18px;border:2px dashed var(--azul);border-radius:var(--raio);
+    background:var(--azul-claro);padding:16px 18px;font-size:.95rem;
+  }
+  .cartao-mesa strong{color:var(--azul)}
+  .cartao-mesa code{
+    background:#fff;border:1.5px solid var(--azul);border-radius:6px;padding:1px 7px;
+    font-size:.88em;font-weight:700;white-space:nowrap;
+  }
+
+  /* Cardápio */
+  .abas{
+    position:sticky;top:0;z-index:20;display:flex;gap:8px;
+    padding:10px 0;background:linear-gradient(var(--papel) 82%, transparent);
+  }
+  .aba{
+    flex:1;border:2.5px solid var(--tinta);border-radius:999px;background:var(--papel-claro);
+    font-weight:800;padding:11px 8px;min-height:48px;font-size:.95rem;
+  }
+  .aba.ativa-comecar{background:var(--rosa);color:#fff;box-shadow:3px 3px 0 var(--azul)}
+  .aba.ativa-consertar{background:var(--azul);color:#fff;box-shadow:3px 3px 0 var(--rosa)}
+  .categoria{margin-top:10px;scroll-margin-top:76px}
+  .categoria .cabeca{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+  .categoria h2{
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(1.6rem,7vw,2.5rem);line-height:.95;margin:14px 0 2px;
+  }
+  .categoria.comecar h2{color:var(--rosa)}
+  .categoria.consertar h2{color:var(--azul)}
+  .categoria .sub{margin:0 0 4px;font-weight:600;color:#6b5744}
+  .itens{display:grid;gap:12px;margin-top:16px}
+  @media (min-width:820px){.itens{grid-template-columns:1fr 1fr}}
+  .item{
+    background:var(--papel-claro);border:2px solid var(--tinta);border-radius:var(--raio);
+    padding:15px 16px;display:flex;flex-direction:column;gap:6px;
+  }
+  .item.com-qtd{box-shadow:4px 4px 0 var(--rosa)}
+  .categoria.consertar .item.com-qtd{box-shadow:4px 4px 0 var(--azul)}
+  .item-topo{display:flex;gap:10px;align-items:flex-start}
+  .item h3{margin:0;font-size:1.06rem;line-height:1.2;flex:1}
+  .selo{
+    flex:none;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+    border:1.5px solid var(--tinta);border-radius:999px;padding:3px 9px;background:var(--rosa-claro);
+  }
+  .selo.azul{background:var(--azul-claro)}
+  .selo.verde{background:#D9EDDF}
+  .item .desc{margin:0;font-size:.92rem;color:#57463a}
+  .item-rodape{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px}
+  .preco{font-size:.82rem;font-weight:700;color:#8a7460;text-transform:uppercase;letter-spacing:.04em}
+  .passo-qtd{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .passo-qtd button{
+    width:44px;height:44px;border-radius:50%;border:2px solid var(--tinta);
+    background:#fff;font-size:1.3rem;font-weight:800;line-height:1;display:grid;place-items:center;
+  }
+  .passo-qtd button.mais{background:var(--rosa);color:#fff}
+  .categoria.consertar .passo-qtd button.mais{background:var(--azul)}
+  .passo-qtd button:disabled{opacity:.35;cursor:not-allowed}
+  .passo-qtd .qtd{min-width:34px;text-align:center;font-weight:800;font-size:1.1rem}
+  .obs-item{display:none}
+  .item.com-qtd .obs-item{display:block}
+  .obs-item input{padding:10px 12px;font-size:.92rem;border-width:1.5px}
+
+  /* Barra inferior do pedido */
+  .barra-pedido{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);
+    width:min(640px, calc(100% - 24px));z-index:30;
+    display:none;align-items:center;gap:12px;
+    background:var(--tinta);color:var(--papel);border:2.5px solid var(--tinta);
+    border-radius:18px;padding:10px 10px 10px 18px;box-shadow:5px 5px 0 var(--rosa);
+  }
+  .barra-pedido.aberta{display:flex}
+  .barra-pedido .resumo{font-weight:800;line-height:1.2}
+  .barra-pedido .resumo small{display:block;font-weight:600;color:#D8C6B2;font-size:.78rem}
+  .barra-pedido button{
+    margin-left:auto;background:var(--rosa);color:#fff;border:2px solid var(--papel);
+    border-radius:13px;font-weight:800;padding:13px 20px;min-height:52px;font-size:1rem;flex:none;
+  }
+  .barra-pedido button:disabled{background:#6b5744;border-color:#6b5744;cursor:not-allowed}
+
+  /* Revisão, comanda de papel */
+  .comanda{
+    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:6px;
+    box-shadow:var(--sombra);padding:22px 20px 18px;max-width:640px;margin:0 auto;
+    position:relative;
+  }
+  .comanda::before,.comanda::after{
+    content:"";position:absolute;left:0;right:0;height:10px;
+    background:radial-gradient(circle at 8px -2px, transparent 7px, var(--papel-claro) 7.5px);
+    background-size:18px 10px;
+  }
+  .comanda::before{top:-2px;transform:rotate(180deg)}
+  .comanda::after{bottom:-2px}
+  .comanda .cabeca{text-align:center;border-bottom:2px dashed #C9B49C;padding-bottom:12px}
+  .comanda .cabeca .assinatura{font-size:1.3rem}
+  .comanda .cabeca p{margin:4px 0 0;font-weight:700;font-size:.92rem}
+  .grupo-rev{margin-top:16px}
+  .grupo-rev h3{
+    margin:0 0 8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;
+  }
+  .grupo-rev.bar h3{color:var(--rosa)}
+  .grupo-rev.cozinha h3{color:var(--azul)}
+  .linha-rev{
+    display:flex;align-items:center;gap:10px;padding:9px 0;
+    border-bottom:1.5px dotted #D8C6B2;
+  }
+  .linha-rev .nome{flex:1;font-weight:700}
+  .linha-rev .nome small{display:block;font-weight:600;color:#8a7460;font-size:.82rem}
+  .linha-rev .passo-qtd button{width:38px;height:38px;font-size:1.1rem}
+  .vazio{color:#8a7460;font-weight:600;padding:8px 0}
+  .acoes-tela{max-width:640px;margin:20px auto 0;display:grid;gap:10px}
+  .botao-voltar{
+    background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:16px;
+    font-weight:800;padding:14px;min-height:54px;font-size:1rem;
+  }
+
+  /* Confirmação e outro lado */
+  .confirmacao{text-align:center;padding:8px 0 4px;position:relative}
+  .carimbo{
+    display:inline-block;border:4px solid var(--verde);color:var(--verde);
+    border-radius:14px;padding:10px 22px;transform:rotate(-4deg);
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(1.3rem,6vw,2rem);line-height:1.05;background:rgba(255,253,247,.85);
+    animation:carimba .55s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes carimba{
+    0%{opacity:0;transform:rotate(-4deg) scale(2.1)}
+    60%{opacity:1;transform:rotate(-4deg) scale(.94)}
+    100%{opacity:1;transform:rotate(-4deg) scale(1)}
+  }
+  .confirmacao p{max-width:32rem;margin:16px auto 0;font-size:1rem}
+  .confirmacao .detalhe{font-weight:800}
+  .outro-lado{margin-top:30px}
+  .outro-lado .intro{color:#57463a;max-width:38rem;margin:4px 0 0}
+  .bilhetes{display:grid;gap:16px;margin-top:18px}
+  @media (min-width:820px){.bilhetes{grid-template-columns:1fr 1fr}}
+  .bilhete{
+    background:#fff;border:2.5px solid var(--tinta);border-radius:8px;padding:18px;
+    animation:sai .5s ease both;position:relative;overflow:hidden;
+  }
+  .bilhete.bar{box-shadow:5px 5px 0 var(--rosa)}
+  .bilhete.cozinha{box-shadow:5px 5px 0 var(--azul);animation-delay:.15s}
+  @keyframes sai{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  .bilhete .faixa{
+    margin:-18px -18px 14px;padding:10px 18px;color:#fff;
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  }
+  .bilhete.bar .faixa{background:var(--rosa)}
+  .bilhete.cozinha .faixa{background:var(--azul)}
+  .bilhete .faixa h3{
+    margin:0;font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:1.35rem;letter-spacing:.02em;
+  }
+  .bilhete .faixa span{font-weight:700;font-size:.88rem}
+  .bilhete ul{list-style:none;margin:0;padding:0}
+  .bilhete li{
+    display:flex;gap:10px;padding:8px 0;border-bottom:1.5px dotted #D8C6B2;font-weight:700;
+  }
+  .bilhete li .q{
+    flex:none;min-width:34px;height:26px;display:grid;place-items:center;
+    border:2px solid var(--tinta);border-radius:8px;background:var(--papel);font-size:.9rem;
+  }
+  .bilhete li small{display:block;font-weight:600;color:#8a7460}
+  .bilhete .obs-geral{
+    margin-top:12px;background:var(--papel);border:1.5px dashed #C9B49C;
+    border-radius:10px;padding:10px 12px;font-size:.92rem;
+  }
+  .status-linha{margin-top:16px}
+  .status-linha .rotulo{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a7460;margin-bottom:7px}
+  .status-btns{display:flex;gap:6px}
+  .status-btns button{
+    flex:1;border:2px solid var(--tinta);border-radius:11px;background:var(--papel);
+    font-weight:800;font-size:.86rem;padding:10px 4px;min-height:46px;color:#7a6753;
+  }
+  .status-btns button.ativo-preparando{background:#F6C453;color:var(--tinta)}
+  .status-btns button.ativo-pronto{background:var(--verde);color:#fff}
+  .status-btns button.ativo-entregue{background:var(--tinta);color:var(--papel)}
+  .caixa{
+    margin-top:16px;background:var(--papel-claro);border:2.5px solid var(--tinta);
+    border-radius:var(--raio);box-shadow:5px 5px 0 var(--roxo);padding:18px;
+  }
+  .caixa h3{
+    margin:0;font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:1.25rem;color:var(--roxo);
+  }
+  .caixa .grade{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px;
+  }
+  @media (min-width:640px){.caixa .grade{grid-template-columns:repeat(4,1fr)}}
+  .caixa .dado{background:var(--papel);border:2px solid var(--tinta);border-radius:12px;padding:11px 13px}
+  .caixa .dado small{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a7460}
+  .caixa .dado strong{font-size:1.12rem}
+  .caixa p{margin:14px 0 0;font-size:.94rem;color:#57463a}
+  .acoes-demo{display:grid;gap:10px;margin-top:22px}
+  @media (min-width:700px){.acoes-demo{grid-template-columns:1.4fr 1fr 1fr}}
+  .acoes-demo .botao-grande{margin-top:0}
+  .acoes-demo .botao-voltar{width:100%}
+
+  /* Trocar de mesa */
+  .veu{
+    position:fixed;inset:0;background:rgba(46,33,24,.55);z-index:50;
+    display:none;align-items:flex-end;justify-content:center;padding:14px;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
+  }
+  .veu.aberto{display:flex}
+  .folha{
+    background:var(--papel);border:2.5px solid var(--tinta);border-radius:20px;
+    box-shadow:6px 6px 0 var(--rosa);width:min(560px,100%);padding:20px;
+    animation:entra .25s ease both;max-height:88vh;overflow:auto;
+  }
+  .folha h2{font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;margin:0 0 4px;font-size:1.45rem}
+  .folha p{margin:0 0 14px;color:#57463a}
+  .folha .fechar{width:100%;margin-top:14px}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 92px);
+    z-index:60;background:var(--verde);color:#fff;font-weight:800;
+    border:2.5px solid var(--tinta);border-radius:14px;padding:13px 18px;
+    width:min(520px,calc(100% - 28px));text-align:center;box-shadow:4px 4px 0 var(--tinta);
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  .toast.mostra{opacity:1;transform:translate(-50%,0)}
+
+  footer.rodape{margin-top:44px;text-align:center}
+  footer.rodape .assinatura{font-size:1.15rem}
+  footer.rodape p{color:#6b5744;font-size:.9rem;margin:8px auto 0;max-width:34rem}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-faixa">Demonstração para a reunião · <strong>nenhum pedido real é gerado</strong></div>
+
+<div class="wrap">
+  <header class="topo">
+    <div>
+      <p class="assinatura">ESTRAGO <span class="estrela">*</span> BAR <span class="estrela">*</span></p>
+      <p class="endereco">Rua Sousa Lima, 151 · Barra Funda · São Paulo</p>
+    </div>
+    <div class="mesa-chip" aria-live="polite">
+      <span id="chipMesa">Mesa 07</span>
+      <button type="button" id="btnTrocarMesaTopo">Trocar de mesa</button>
+    </div>
+  </header>
+
+  <nav class="etapas" aria-label="Etapas do pedido">
+    <div class="etapa" data-etapa="1"><span class="num">1</span>Mesa</div>
+    <div class="etapa" data-etapa="2"><span class="num">2</span>Cardápio</div>
+    <div class="etapa" data-etapa="3"><span class="num">3</span>Revisar</div>
+    <div class="etapa" data-etapa="4"><span class="num">4</span>Comanda</div>
+  </nav>
+
+  <!-- 1 · CHEGADA PELO NFC -->
+  <section class="tela" id="tela1" aria-label="Chegada na mesa">
+    <div class="chegada">
+      <div class="sol" aria-hidden="true"></div>
+      <p class="nfc-linha">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2E5AAC" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 8.5a5 5 0 0 1 0 7"/><path d="M9.5 6a8.5 8.5 0 0 1 0 12"/><path d="M13 3.5a12 12 0 0 1 0 17"/>
+        </svg>
+        Você aproximou o celular da mesa
+      </p>
+      <h1 class="frase"><span class="r">Aproximou,</span><br><span class="x">abriu,</span> <span class="a">pediu.</span></h1>
+      <p class="lead">Sem baixar aplicativo e sem chamar o garçom para anotar. O chip da mesa já sabe onde você está sentado, é só escolher e enviar. O pedido cai direto no bar e na cozinha, cada um com a sua parte.</p>
+
+      <p class="campo-rotulo" id="rotuloMesa">Sua mesa</p>
+      <div class="mesas" id="gradeMesas" role="group" aria-labelledby="rotuloMesa"></div>
+
+      <p class="campo-rotulo"><label for="nomeComanda">Nome da comanda</label></p>
+      <input type="text" id="nomeComanda" placeholder="Seu nome ou o apelido da mesa" autocomplete="off" maxlength="30">
+
+      <button type="button" class="botao-grande" id="btnAbrirCardapio">Abrir o cardápio da Mesa 07</button>
+      <p class="nota-demo">Na casa de verdade, o número da mesa vem gravado no chip. Aqui na demonstração você escolhe, para poder mostrar a troca de mesa depois.</p>
+    </div>
+
+    <div class="como-funciona">
+      <h2>Como funciona na casa</h2>
+      <div class="jornada">
+        <div class="passo">
+          <div class="n">01</div>
+          <h3>Cliente senta e aproxima</h3>
+          <p>Cada mesa tem um chip NFC. Aproximou o celular, o cardápio abre já com o número da mesa.</p>
+        </div>
+        <div class="passo">
+          <div class="n">02</div>
+          <h3>Pede pelo celular</h3>
+          <p>Escolhe bebida e comida, coloca observação se quiser e toca em enviar.</p>
+        </div>
+        <div class="passo">
+          <div class="n">03</div>
+          <h3>Bar e cozinha recebem</h3>
+          <p>A comanda se divide sozinha: bebida cai no bar, comida cai na cozinha, e tudo fica registrado no caixa.</p>
+        </div>
+        <div class="passo">
+          <div class="n">04</div>
+          <h3>Garçom só entrega</h3>
+          <p>Ninguém precisa ir à mesa anotar. O garçom pega o pedido pronto, entrega e recebe o pagamento no fim.</p>
+        </div>
+      </div>
+      <div class="cartao-mesa">
+        <strong>Para demonstrar na reunião:</strong> grave o link desta página num chip NFC ou imprima o QR da mesa apontando para ele. Para a mesa já vir certa, o link leva o número no final, por exemplo <code>?mesa=07</code>. Aproximar o celular abre direto nesta tela, com a mesa preenchida.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · CARDÁPIO -->
+  <section class="tela" id="tela2" aria-label="Cardápio">
+    <div class="abas">
+      <button type="button" class="aba ativa-comecar" id="abaComecar">Para começar o estrago</button>
+      <button type="button" class="aba" id="abaConsertar">Para consertar o estrago</button>
+    </div>
+
+    <div class="categoria comecar" id="catComecar">
+      <div class="cabeca">
+        <div>
+          <h2>Para começar<br>o estrago</h2>
+          <p class="sub">Bebida gelada, direto do bar para a sua mesa.</p>
+        </div>
+        <svg width="86" height="104" viewBox="0 0 86 104" aria-hidden="true" style="flex:none">
+          <path d="M14 22 L72 22 L64 96 Q43 102 22 96 Z" fill="#FFFDF7" stroke="#2E2118" stroke-width="3"/>
+          <path d="M17 34 L69 34 L63 92 Q43 97 24 92 Z" fill="#B7D94E"/>
+          <circle cx="34" cy="52" r="7" fill="#7FB069"/><circle cx="52" cy="66" r="8" fill="#7FB069"/><circle cx="42" cy="80" r="6" fill="#8FC97F"/>
+          <rect x="52" y="2" width="9" height="42" rx="4" transform="rotate(14 56 23)" fill="#D63A2F"/>
+          <rect x="52" y="10" width="9" height="7" transform="rotate(14 56 23)" fill="#fff"/>
+          <rect x="52" y="24" width="9" height="7" transform="rotate(14 56 23)" fill="#fff"/>
+          <circle cx="16" cy="20" r="11" fill="#DCEF9B" stroke="#2E2118" stroke-width="3"/>
+          <path d="M16 20 L16 11 M16 20 L23 25 M16 20 L9 25" stroke="#7FB069" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="itens" id="itensBar"></div>
+    </div>
+
+    <div class="categoria consertar" id="catConsertar">
+      <div class="cabeca">
+        <div>
+          <h2>Para consertar<br>o estrago</h2>
+          <p class="sub">Porção generosa, do jeito que a casa faz.</p>
+        </div>
+        <svg width="104" height="86" viewBox="0 0 104 86" aria-hidden="true" style="flex:none">
+          <ellipse cx="52" cy="66" rx="46" ry="13" fill="#DCE7F7" stroke="#2E2118" stroke-width="3"/>
+          <path d="M18 58 Q30 26 58 30 Q82 34 84 56 Q60 66 18 58Z" fill="#F2B33D" stroke="#2E2118" stroke-width="3"/>
+          <path d="M24 54 Q34 36 56 38" fill="none" stroke="#C97F16" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+          <path d="M34 66 Q44 44 68 46 Q86 48 88 62 Q62 72 34 66Z" fill="#F7C65C" stroke="#2E2118" stroke-width="3"/>
+          <path d="M42 62 Q50 50 66 51" fill="none" stroke="#C97F16" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+        </svg>
+      </div>
+      <div class="itens" id="itensCozinha"></div>
+    </div>
+  </section>
+
+  <!-- 3 · REVISAR -->
+  <section class="tela" id="tela3" aria-label="Revisar pedido">
+    <div class="comanda">
+      <div class="cabeca">
+        <p class="assinatura">ESTRAGO <span class="estrela">*</span> BAR <span class="estrela">*</span></p>
+        <p id="revCabeca">Mesa 07</p>
+      </div>
+      <div id="revGrupos"></div>
+      <p class="campo-rotulo"><label for="obsPedido">Observação do pedido</label></p>
+      <textarea id="obsPedido" rows="2" maxlength="160" placeholder="Exemplo: caipirinha com pouco açúcar, pastel bem sequinho"></textarea>
+      <p class="nota-demo">Ao enviar, a bebida cai na comanda do bar e a comida na comanda da cozinha. Nesta demonstração nada sai da tela.</p>
+    </div>
+    <div class="acoes-tela">
+      <button type="button" class="botao-grande" id="btnEnviar">Enviar pedido</button>
+      <button type="button" class="botao-voltar" id="btnVoltarCardapio">Voltar e pedir mais alguma coisa</button>
+    </div>
+  </section>
+
+  <!-- 4 · CONFIRMAÇÃO E OUTRO LADO -->
+  <section class="tela" id="tela4" aria-label="Pedido enviado">
+    <div class="confirmacao">
+      <div class="xadrez" aria-hidden="true"></div>
+      <p style="margin:22px 0 0"><span class="carimbo" id="carimbo">Pedido caiu<br>na comanda</span></p>
+      <p id="confTexto"></p>
+    </div>
+
+    <div class="outro-lado">
+      <h2 class="secao-titulo">Do outro lado do balcão</h2>
+      <p class="intro">É isto que a casa enxerga no mesmo segundo. Toque nos status para demonstrar o preparo andando, do bar e da cozinha até a mesa.</p>
+
+      <div class="bilhetes">
+        <article class="bilhete bar" aria-label="Comanda do bar">
+          <div class="faixa"><h3>Bar</h3><span data-bilhete-cabeca></span></div>
+          <ul data-bilhete-itens="bar"></ul>
+          <div class="status-linha">
+            <p class="rotulo">Status no bar</p>
+            <div class="status-btns" data-status="bar">
+              <button type="button" data-st="preparando">Preparando</button>
+              <button type="button" data-st="pronto">Pronto</button>
+              <button type="button" data-st="entregue">Entregue</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="bilhete cozinha" aria-label="Comanda da cozinha">
+          <div class="faixa"><h3>Cozinha</h3><span data-bilhete-cabeca></span></div>
+          <ul data-bilhete-itens="cozinha"></ul>
+          <div class="status-linha">
+            <p class="rotulo">Status na cozinha</p>
+            <div class="status-btns" data-status="cozinha">
+              <button type="button" data-st="preparando">Preparando</button>
+              <button type="button" data-st="pronto">Pronto</button>
+              <button type="button" data-st="entregue">Entregue</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div id="obsGerais"></div>
+
+      <article class="caixa" aria-label="Registro no caixa">
+        <h3>Caixa</h3>
+        <div class="grade">
+          <div class="dado"><small>Comanda</small><strong id="caixaMesa">Mesa 07</strong></div>
+          <div class="dado"><small>Nome</small><strong id="caixaNome">Sem nome</strong></div>
+          <div class="dado"><small>Itens lançados</small><strong id="caixaItens">0</strong></div>
+          <div class="dado"><small>Rodadas</small><strong id="caixaRodadas">0</strong></div>
+        </div>
+        <p>Tudo que a mesa pede fica lançado aqui, na mesma comanda, rodada após rodada. Os valores entram pela tabela de preços da casa quando o sistema for ligado ao caixa de verdade. No fechamento, o garçom recebe o pagamento na mesa.</p>
+      </article>
+
+      <div class="acoes-demo">
+        <button type="button" class="botao-grande" id="btnPedirMais">Pedir mais uma rodada</button>
+        <button type="button" class="botao-voltar" id="btnTrocarMesaFim">Trocar de mesa</button>
+        <button type="button" class="botao-voltar" id="btnReiniciar">Reiniciar a demonstração</button>
+      </div>
+      <p class="nota-demo" style="text-align:center">Trocar de mesa não bagunça nada: a comanda acompanha a mesa nova, com tudo que já foi pedido.</p>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <div class="xadrez" aria-hidden="true"></div>
+    <p class="assinatura" style="margin-top:18px">ESTRAGO <span class="estrela">*</span> BAR <span class="estrela">*</span></p>
+    <p>Demonstração do cardápio por NFC preparada para a reunião com a casa. Nenhum pedido real é gerado e nenhum dado sai deste aparelho.</p>
+  </footer>
+</div>
+
+<div class="barra-pedido" id="barraPedido">
+  <div class="resumo"><span id="barraTexto">0 itens</span><small id="barraSub">Mesa 07</small></div>
+  <button type="button" id="btnVerPedido">Ver pedido</button>
+</div>
+
+<div class="veu" id="veuMesa" role="dialog" aria-modal="true" aria-labelledby="tituloTroca">
+  <div class="folha">
+    <h2 id="tituloTroca">Trocar de mesa</h2>
+    <p>Mudou de lugar, sem problema. A comanda vai junto, com nome, itens e rodadas. Nada precisa ser reaberto nem anotado de novo.</p>
+    <div class="mesas" id="gradeMesasTroca"></div>
+    <button type="button" class="botao-voltar fechar" id="btnFecharTroca">Voltar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ITENS = [
+    {id:"caip-limao",    estacao:"bar",     nome:"Caipirinha de limão", desc:"Cachaça, limão e gelo. A da frase da casa: se a vida te der limões, vem pro Estrago.", selo:"Da casa"},
+    {id:"caip-melancia", estacao:"bar",     nome:"Caipirinha de melancia, hortelã e gengibre", desc:"Refrescante e com aquele toque picante no final."},
+    {id:"chopp",         estacao:"bar",     nome:"Chopp Brahma", desc:"Tirado na hora, com espuma do jeito certo."},
+    {id:"aperol",        estacao:"bar",     nome:"Aperol Spritz", desc:"Na quinta tem double. Amanhã você lida com isso.", selo:"Double na quinta", seloClasse:"azul"},
+    {id:"antarctica",    estacao:"bar",     nome:"Antártica", desc:"Garrafa gelada, direto da geladeira da casa."},
+    {id:"original",      estacao:"bar",     nome:"Original", desc:"Garrafa gelada para acompanhar a porção."},
+    {id:"corona",        estacao:"bar",     nome:"Corona", desc:"Garrafa gelada, leve para começar a noite."},
+
+    {id:"pastelzinho",   estacao:"cozinha", nome:"Pastelzinho do Estrago", desc:"O item assinatura da casa. Já virou obrigação pedir.", selo:"Assinatura"},
+    {id:"lula",          estacao:"cozinha", nome:"Lula empanada", desc:"Dourada e crocante, com a maionese da casa."},
+    {id:"frango",        estacao:"cozinha", nome:"Frango a passarinho", desc:"Na bandeja da casa, com molho para mergulhar."},
+    {id:"torresmo",      estacao:"cozinha", nome:"Torresmo", desc:"Crocante por fora, macio por dentro."},
+    {id:"calabresa",     estacao:"cozinha", nome:"Calabresa", desc:"Acebolada, do jeito de boteco."},
+    {id:"pork-fries",    estacao:"cozinha", nome:"Pork fries", desc:"Fritas com porco desfiado por cima, para dividir."},
+    {id:"provolone",     estacao:"cozinha", nome:"Provolone à milanesa", desc:"Casquinha crocante e queijo puxando."},
+    {id:"bolinhos",      estacao:"cozinha", nome:"Bolinhos de costela", desc:"Recheio generoso, fritos na hora."},
+    {id:"lanche-pernil", estacao:"cozinha", nome:"Lanche de pernil de estádio", desc:"Pernil suculento no pão, clássico de arquibancada."},
+    {id:"pf",            estacao:"cozinha", nome:"PF do fim de semana", desc:"Prato rotativo de sexta a domingo. O da semana a casa anuncia no balcão.", selo:"Sex a dom", seloClasse:"verde"}
+  ];
+  var porId = {};
+  ITENS.forEach(function(i){ porId[i.id] = i; });
+
+  var estado = {
+    tela: 1,
+    mesa: 7,
+    nome: "",
+    carrinho: {},       // rodada atual, ainda não enviada
+    obsItens: {},
+    enviado: {},        // acumulado já lançado na comanda
+    obsEnviadas: [],    // textos de observação já enviados
+    rodadas: 0,
+    horaUltimoEnvio: "",
+    status: { bar: "preparando", cozinha: "preparando" }
+  };
+
+  // O chip NFC pode trazer a mesa no link: ?mesa=07
+  var params = new URLSearchParams(window.location.search);
+  var mesaParam = parseInt(params.get("mesa"), 10);
+  if (!isNaN(mesaParam) && mesaParam >= 1 && mesaParam <= 99) estado.mesa = mesaParam;
+
+  function $(s, raiz){ return (raiz || document).querySelector(s); }
+  function $$(s, raiz){ return Array.prototype.slice.call((raiz || document).querySelectorAll(s)); }
+  function fmtMesa(n){ return "Mesa " + (n < 10 ? "0" + n : "" + n); }
+  function totalDe(mapa){
+    return Object.keys(mapa).reduce(function(s, id){ return s + (mapa[id] || 0); }, 0);
+  }
+  function nomeExibicao(){ return estado.nome.trim() || "Sem nome, só a mesa"; }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("mostra");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("mostra"); }, 3400);
+  }
+
+  /* ---------- grades de mesa ---------- */
+  function montarGradeMesas(el, aoEscolher){
+    el.innerHTML = "";
+    for (var n = 1; n <= 12; n++){
+      (function(n){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mesa-btn";
+        b.dataset.mesa = n;
+        b.innerHTML = (n < 10 ? "0" + n : n) + "<small>mesa</small>";
+        b.setAttribute("aria-label", fmtMesa(n));
+        b.addEventListener("click", function(){ aoEscolher(n); });
+        el.appendChild(b);
+      })(n);
+    }
+  }
+  function pintarMesas(){
+    $$(".mesa-btn").forEach(function(b){
+      var sel = parseInt(b.dataset.mesa, 10) === estado.mesa;
+      b.classList.toggle("sel", sel);
+      b.setAttribute("aria-pressed", sel ? "true" : "false");
+    });
+    $("#chipMesa").textContent = fmtMesa(estado.mesa);
+    $("#btnAbrirCardapio").textContent = "Abrir o cardápio da " + fmtMesa(estado.mesa);
+    $("#barraSub").textContent = fmtMesa(estado.mesa) + (estado.nome.trim() ? " · " + estado.nome.trim() : "");
+  }
+
+  /* ---------- navegação entre telas ---------- */
+  function irPara(tela){
+    estado.tela = tela;
+    [1,2,3,4].forEach(function(n){
+      $("#tela" + n).classList.toggle("aberta", n === tela);
+    });
+    $$(".etapa").forEach(function(e){
+      var n = parseInt(e.dataset.etapa, 10);
+      e.classList.toggle("ativa", n === tela);
+      e.classList.toggle("feita", n < tela);
+    });
+    atualizarBarra();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- cardápio ---------- */
+  function montarItens(){
+    var destinos = { bar: $("#itensBar"), cozinha: $("#itensCozinha") };
+    ITENS.forEach(function(item){
+      var card = document.createElement("article");
+      card.className = "item";
+      card.id = "item-" + item.id;
+      var selo = item.selo
+        ? '<span class="selo ' + (item.seloClasse || "") + '">' + item.selo + "</span>"
+        : "";
+      card.innerHTML =
+        '<div class="item-topo"><h3>' + item.nome + "</h3>" + selo + "</div>" +
+        '<p class="desc">' + item.desc + "</p>" +
+        '<div class="item-rodape"><span class="preco">Preço na casa</span>' +
+          '<div class="passo-qtd">' +
+            '<button type="button" class="menos" aria-label="Tirar um ' + item.nome + '">−</button>' +
+            '<span class="qtd" aria-live="polite">0</span>' +
+            '<button type="button" class="mais" aria-label="Adicionar um ' + item.nome + '">+</button>' +
+          "</div></div>" +
+        '<div class="obs-item"><input type="text" maxlength="80" ' +
+          'placeholder="Observação deste item, se quiser" aria-label="Observação de ' + item.nome + '"></div>';
+      card.querySelector(".mais").addEventListener("click", function(){ mudarQtd(item.id, 1); });
+      card.querySelector(".menos").addEventListener("click", function(){ mudarQtd(item.id, -1); });
+      card.querySelector(".obs-item input").addEventListener("input", function(ev){
+        estado.obsItens[item.id] = ev.target.value;
+      });
+      destinos[item.estacao].appendChild(card);
+    });
+  }
+  function mudarQtd(id, delta){
+    var atual = estado.carrinho[id] || 0;
+    var nova = Math.max(0, Math.min(20, atual + delta));
+    if (nova === 0) delete estado.carrinho[id]; else estado.carrinho[id] = nova;
+    pintarCardapio();
+    if (estado.tela === 3) pintarRevisao();
+  }
+  function pintarCardapio(){
+    ITENS.forEach(function(item){
+      var card = $("#item-" + item.id);
+      if (!card) return;
+      var q = estado.carrinho[item.id] || 0;
+      card.querySelector(".qtd").textContent = q;
+      card.querySelector(".menos").disabled = q === 0;
+      card.classList.toggle("com-qtd", q > 0);
+    });
+    atualizarBarra();
+  }
+  function atualizarBarra(){
+    var barra = $("#barraPedido");
+    var mostrar = estado.tela === 2;
+    barra.classList.toggle("aberta", mostrar);
+    var total = totalDe(estado.carrinho);
+    $("#barraTexto").textContent = total === 0
+      ? "Nenhum item ainda"
+      : total + (total === 1 ? " item no pedido" : " itens no pedido");
+    $("#btnVerPedido").disabled = total === 0;
+    pintarMesas();
+  }
+
+  /* ---------- revisão ---------- */
+  function pintarRevisao(){
+    $("#revCabeca").textContent =
+      fmtMesa(estado.mesa) + " · Comanda de " + nomeExibicao() +
+      (estado.rodadas > 0 ? " · Rodada " + (estado.rodadas + 1) : "");
+    var html = "";
+    [["bar", "Vai para o bar"], ["cozinha", "Vai para a cozinha"]].forEach(function(par){
+      var estacao = par[0];
+      var linhas = ITENS.filter(function(i){
+        return i.estacao === estacao && (estado.carrinho[i.id] || 0) > 0;
+      });
+      html += '<div class="grupo-rev ' + estacao + '"><h3>' + par[1] + "</h3>";
+      if (!linhas.length){
+        html += '<p class="vazio">Nada por aqui nesta rodada.</p>';
+      } else {
+        linhas.forEach(function(item){
+          var obs = (estado.obsItens[item.id] || "").trim();
+          html +=
+            '<div class="linha-rev">' +
+              '<span class="nome">' + item.nome +
+                (obs ? "<small>" + escapar(obs) + "</small>" : "") +
+              "</span>" +
+              '<div class="passo-qtd">' +
+                '<button type="button" data-rev-menos="' + item.id + '" aria-label="Tirar um ' + item.nome + '">−</button>' +
+                '<span class="qtd">' + estado.carrinho[item.id] + "</span>" +
+                '<button type="button" class="mais" data-rev-mais="' + item.id + '" aria-label="Adicionar um ' + item.nome + '">+</button>' +
+              "</div></div>";
+        });
+      }
+      html += "</div>";
+    });
+    $("#revGrupos").innerHTML = html;
+    $$("[data-rev-mais]").forEach(function(b){
+      b.addEventListener("click", function(){ mudarQtd(b.dataset.revMais, 1); });
+    });
+    $$("[data-rev-menos]").forEach(function(b){
+      b.addEventListener("click", function(){ mudarQtd(b.dataset.revMenos, -1); });
+    });
+    $("#btnEnviar").disabled = totalDe(estado.carrinho) === 0;
+  }
+  function escapar(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  /* ---------- envio e outro lado ---------- */
+  function enviarPedido(){
+    if (totalDe(estado.carrinho) === 0) return;
+    var tocouBar = false, tocouCozinha = false;
+    Object.keys(estado.carrinho).forEach(function(id){
+      estado.enviado[id] = (estado.enviado[id] || 0) + estado.carrinho[id];
+      if (porId[id].estacao === "bar") tocouBar = true; else tocouCozinha = true;
+      var obs = (estado.obsItens[id] || "").trim();
+      if (obs) estado.obsEnviadas.push(porId[id].nome + ": " + obs);
+    });
+    var obsGeral = $("#obsPedido").value.trim();
+    if (obsGeral) estado.obsEnviadas.push(obsGeral);
+    estado.rodadas += 1;
+    estado.horaUltimoEnvio = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (tocouBar) estado.status.bar = "preparando";
+    if (tocouCozinha) estado.status.cozinha = "preparando";
+    estado.carrinho = {};
+    estado.obsItens = {};
+    $$(".obs-item input").forEach(function(i){ i.value = ""; });
+    $("#obsPedido").value = "";
+    pintarCardapio();
+    pintarOutroLado();
+    irPara(4);
+    // Reinicia a animação do carimbo a cada envio
+    var carimbo = $("#carimbo");
+    carimbo.style.animation = "none";
+    void carimbo.offsetWidth;
+    carimbo.style.animation = "";
+  }
+
+  function pintarOutroLado(){
+    var cabeca = fmtMesa(estado.mesa) + " · " + nomeExibicao() +
+      (estado.horaUltimoEnvio ? " · " + estado.horaUltimoEnvio : "");
+    $$("[data-bilhete-cabeca]").forEach(function(el){ el.textContent = cabeca; });
+
+    ["bar", "cozinha"].forEach(function(estacao){
+      var lista = $('[data-bilhete-itens="' + estacao + '"]');
+      var linhas = ITENS.filter(function(i){
+        return i.estacao === estacao && (estado.enviado[i.id] || 0) > 0;
+      });
+      if (!linhas.length){
+        lista.innerHTML = '<li><span style="font-weight:600;color:#8a7460">' +
+          (estacao === "bar" ? "Nada para o bar ainda." : "Nada para a cozinha ainda.") +
+          "</span></li>";
+      } else {
+        lista.innerHTML = linhas.map(function(item){
+          return "<li><span class=\"q\">" + estado.enviado[item.id] + "x</span><span>" + item.nome + "</span></li>";
+        }).join("");
+      }
+      $$('[data-status="' + estacao + '"] button').forEach(function(b){
+        b.className = b.dataset.st === estado.status[estacao] ? "ativo-" + b.dataset.st : "";
+        b.setAttribute("aria-pressed", b.dataset.st === estado.status[estacao] ? "true" : "false");
+      });
+    });
+
+    $("#obsGerais").innerHTML = estado.obsEnviadas.length
+      ? '<div class="bilhete" style="margin-top:16px;box-shadow:5px 5px 0 #F6C453">' +
+          '<p class="rotulo" style="font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8a7460;margin:0 0 8px">Observações da mesa</p>' +
+          estado.obsEnviadas.map(function(o){
+            return '<p style="margin:4px 0;font-weight:700">' + escapar(o) + "</p>";
+          }).join("") + "</div>"
+      : "";
+
+    $("#caixaMesa").textContent = fmtMesa(estado.mesa);
+    $("#caixaNome").textContent = nomeExibicao();
+    $("#caixaItens").textContent = totalDe(estado.enviado);
+    $("#caixaRodadas").textContent = estado.rodadas;
+
+    $("#confTexto").innerHTML =
+      '<span class="detalhe">' + fmtMesa(estado.mesa) + ", comanda de " + escapar(nomeExibicao()) + ".</span> " +
+      "A bebida já está na tela do bar, a comida na tela da cozinha e tudo lançado no caixa. " +
+      "Agora é só esperar o garçom trazer. Nesta demonstração, nenhum pedido real foi gerado.";
+  }
+
+  /* ---------- troca de mesa ---------- */
+  function trocarMesa(n){
+    var antiga = estado.mesa;
+    estado.mesa = n;
+    pintarMesas();
+    if (estado.tela === 3) pintarRevisao();
+    if (estado.tela === 4) pintarOutroLado();
+    fecharTroca();
+    if (antiga !== n){
+      toast("Vocês saíram da " + fmtMesa(antiga) + " para a " + fmtMesa(n) +
+        ". A comanda foi junto, sem reabrir nada.");
+    }
+  }
+  function abrirTroca(){ $("#veuMesa").classList.add("aberto"); }
+  function fecharTroca(){ $("#veuMesa").classList.remove("aberto"); }
+
+  /* ---------- reiniciar ---------- */
+  function reiniciar(){
+    estado.carrinho = {};
+    estado.obsItens = {};
+    estado.enviado = {};
+    estado.obsEnviadas = [];
+    estado.rodadas = 0;
+    estado.horaUltimoEnvio = "";
+    estado.status = { bar: "preparando", cozinha: "preparando" };
+    estado.nome = "";
+    $("#nomeComanda").value = "";
+    $("#obsPedido").value = "";
+    $$(".obs-item input").forEach(function(i){ i.value = ""; });
+    pintarCardapio();
+    pintarMesas();
+    irPara(1);
+    toast("Demonstração reiniciada. Aproxima o celular e começa de novo.");
+  }
+
+  /* ---------- ligações ---------- */
+  montarGradeMesas($("#gradeMesas"), function(n){
+    estado.mesa = n;
+    pintarMesas();
+  });
+  montarGradeMesas($("#gradeMesasTroca"), trocarMesa);
+  montarItens();
+  pintarMesas();
+  pintarCardapio();
+  irPara(1);
+
+  $("#nomeComanda").addEventListener("input", function(ev){
+    estado.nome = ev.target.value;
+    pintarMesas();
+  });
+  $("#btnAbrirCardapio").addEventListener("click", function(){ irPara(2); });
+  $("#btnVerPedido").addEventListener("click", function(){
+    pintarRevisao();
+    irPara(3);
+  });
+  $("#btnVoltarCardapio").addEventListener("click", function(){ irPara(2); });
+  $("#btnEnviar").addEventListener("click", enviarPedido);
+  $("#btnPedirMais").addEventListener("click", function(){
+    irPara(2);
+    toast("Rodada " + (estado.rodadas + 1) + " na mesma comanda da " + fmtMesa(estado.mesa) + ".");
+  });
+  $("#btnReiniciar").addEventListener("click", reiniciar);
+  $("#btnTrocarMesaTopo").addEventListener("click", abrirTroca);
+  $("#btnTrocarMesaFim").addEventListener("click", abrirTroca);
+  $("#btnFecharTroca").addEventListener("click", fecharTroca);
+  $("#veuMesa").addEventListener("click", function(ev){
+    if (ev.target === this) fecharTroca();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") fecharTroca();
+  });
+
+  $$("[data-status]").forEach(function(grupo){
+    var estacao = grupo.dataset.status;
+    $$("button", grupo).forEach(function(b){
+      b.addEventListener("click", function(){
+        estado.status[estacao] = b.dataset.st;
+        pintarOutroLado();
+        var rotulos = { preparando: "preparando", pronto: "pronto para entregar", entregue: "entregue na mesa" };
+        toast((estacao === "bar" ? "Bar" : "Cozinha") + ": " + rotulos[b.dataset.st] + ".");
+      });
+    });
+  });
+
+  function irCategoria(alvo){
+    var comecar = alvo === "comecar";
+    $("#abaComecar").className = "aba" + (comecar ? " ativa-comecar" : "");
+    $("#abaConsertar").className = "aba" + (!comecar ? " ativa-consertar" : "");
+    document.getElementById(comecar ? "catComecar" : "catConsertar")
+      .scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("#abaComecar").addEventListener("click", function(){ irCategoria("comecar"); });
+  $("#abaConsertar").addEventListener("click", function(){ irCategoria("consertar"); });
+})();
+</script>
+</body>
+</html>
