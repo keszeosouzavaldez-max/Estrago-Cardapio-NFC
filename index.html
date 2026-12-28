@@ -1272,7 +1272,8 @@
     opcoes = opcoes || {};
     var hash = JSON.stringify(mesaRemota || null);
     if (!opcoes.forcar && nuvem.mesaHashNumero === estado.mesa &&
-        nuvem.hashMesa === hash) return false;
+        nuvem.hashMesa === hash &&
+        document.querySelector(".tela.aberta")) return false;
     var eraAtiva = mesaAtiva();
     var tinhaChamada = !!estado.garcom;
     var pedidosAntes = {};
@@ -1390,8 +1391,12 @@
     }
     pintarMesa(); pintarComandas(); pintarCardapio();
     pintarAvisos(); pintarComanda();
-    if (estado.tela === "nome") irPara("mesa");
-    else if (estado.tela === "revisar") pintarRevisao();
+    /* Reabrir mesa ativa: o estado guardado ja nasce com tela "mesa",
+       mas no HTML nenhuma tela comeca aberta. Sem abrir uma aqui, a
+       pagina fica so com o cabecalho, em branco embaixo. */
+    if (estado.tela === "nome" || !document.querySelector(".tela.aberta")){
+      irPara("mesa");
+    } else if (estado.tela === "revisar") pintarRevisao();
     if (!opcoes.silencioso && novosDoGarcom > 0){
       toast("Pedido lançado pelo garçom na " + fmtMesa(estado.mesa) + ".");
     } else if (!opcoes.silencioso && tinhaChamada && !estado.garcom){
@@ -1403,9 +1408,15 @@
     nuvem.dados = dadosBase(dadosRemotos);
     nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
     marcarStatusNuvem();
-    aplicarMesaRemota(
-      nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null,
-      {forcar: !nuvem.revelado, silencioso: !!silencioso || !nuvem.revelado});
+    try {
+      aplicarMesaRemota(
+        nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null,
+        {forcar: !nuvem.revelado, silencioso: !!silencioso || !nuvem.revelado});
+    } catch (erro) {
+      if (window.console && console.error) console.error(erro);
+      mostrarErroAbrindo();
+      return;
+    }
     if (!nuvem.revelado) revelarApp();
   }
   function buscarEAplicar(prazoMs){
@@ -1446,7 +1457,30 @@
     document.getElementById("abrindoAcoes").hidden = true;
     veu.classList.remove("oculto");
   }
+  /* Qualquer falha ao abrir ou pintar a mesa cai aqui: mensagem
+     clara e tentar de novo, em vez de pagina em branco. */
+  function mostrarErroAbrindo(){
+    nuvem.revelado = false;
+    var veu = document.getElementById("veuAbrindo");
+    if (!veu) return;
+    if (typeof estado !== "undefined" && estado){
+      document.getElementById("abrindoMesa").textContent = fmtMesa(estado.mesa);
+    }
+    document.getElementById("abrindoStatus").textContent =
+      "Algo falhou ao abrir a mesa. Toque em tentar de novo.";
+    document.getElementById("abrindoGirando").hidden = true;
+    document.getElementById("abrindoAcoes").hidden = false;
+    veu.classList.remove("oculto");
+  }
   function revelarApp(){
+    try {
+      /* O portao so sai com uma tela aberta embaixo dele. */
+      if (!document.querySelector(".tela.aberta")) abrirAproximacao();
+    } catch (erro) {
+      if (window.console && console.error) console.error(erro);
+      mostrarErroAbrindo();
+      return;
+    }
     nuvem.revelado = true;
     var veu = document.getElementById("veuAbrindo");
     if (veu) veu.classList.add("oculto");
@@ -1474,15 +1508,20 @@
     });
   }
   function continuarSemConexao(){
-    var obs = document.getElementById("obsPedido");
-    if (obs) obs.value = estado.obsPedido || "";
-    pintarMesa();
-    pintarComandas();
-    pintarCardapio();
-    pintarAvisos();
-    pintarComanda();
-    revelarApp();
-    abrirAproximacao();
+    try {
+      var obs = document.getElementById("obsPedido");
+      if (obs) obs.value = estado.obsPedido || "";
+      pintarMesa();
+      pintarComandas();
+      pintarCardapio();
+      pintarAvisos();
+      pintarComanda();
+      abrirAproximacao();
+      revelarApp();
+    } catch (erro) {
+      if (window.console && console.error) console.error(erro);
+      mostrarErroAbrindo();
+    }
   }
   function iniciarNuvem(){
     marcarStatusNuvem();
@@ -1518,6 +1557,7 @@
   function mesaAtiva(){ return !!estado.ativada && pessoasReais().length > 0; }
   function totalMesa(){ return estado.pessoas.reduce(function(s,p){ return s + totalDe(p.enviado); }, 0); }
   function dinheiro(v){
+    if (typeof v !== "number" || !isFinite(v)) v = 0;
     return v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
   }
   function valorDe(mapa){
@@ -1533,7 +1573,8 @@
     if (!mt) return 0;
     Object.keys(mt.enviado).forEach(function(itemId){
       var participantes = participantesDe(itemId);
-      if (participantes.indexOf(pessoaId) !== -1){
+      if (porId[itemId] && participantes.length &&
+          participantes.indexOf(pessoaId) !== -1){
         soma += porId[itemId].preco * mt.enviado[itemId] / participantes.length;
       }
     });
@@ -1571,8 +1612,9 @@
   }
 
   function irPara(tela){
-    estado.tela = tela;
     var mapa = {nome:"#telaNome", mesa:"#telaMesa", cardapio:"#telaCardapio", revisar:"#telaRevisar", comanda:"#telaComanda"};
+    if (!mapa[tela]) tela = mesaAtiva() ? "mesa" : "nome";
+    estado.tela = tela;
     Object.keys(mapa).forEach(function(k){ $(mapa[k]).classList.toggle("aberta", k===tela); });
     atualizarBarra();
     window.scrollTo({top:0, behavior:"smooth"});
@@ -2228,18 +2270,34 @@
   }
 
   /* ----- ligações ----- */
-  montarGradeDemo();
-  montarItens();
-  /* Nada da mesa é pintado antes da primeira leitura da nuvem:
-     o portão cobre a tela e a nuvem decide se pede o nome ou
-     abre direto na comanda. */
-  iniciarNuvem();
-
+  /* Os botoes do portao primeiro: se qualquer montagem falhar, o
+     tentar de novo ja esta vivo e a tela nunca fica em branco. */
   $("#btnTentarNuvem").addEventListener("click", function(){
     nuvem.tentativasAbertura = 0;
     primeiraLeitura();
   });
   $("#btnContinuarSemNuvem").addEventListener("click", continuarSemConexao);
+  window.addEventListener("error", function(){
+    if (!document.querySelector(".tela.aberta")) mostrarErroAbrindo();
+  });
+  window.addEventListener("unhandledrejection", function(){
+    var veu = document.getElementById("veuAbrindo");
+    if (!document.querySelector(".tela.aberta") &&
+        veu && veu.classList.contains("oculto")){
+      mostrarErroAbrindo();
+    }
+  });
+  try {
+    montarGradeDemo();
+    montarItens();
+    /* Nada da mesa é pintado antes da primeira leitura da nuvem:
+       o portão cobre a tela e a nuvem decide se pede o nome ou
+       abre direto na comanda. */
+    iniciarNuvem();
+  } catch (erro) {
+    if (window.console && console.error) console.error(erro);
+    mostrarErroAbrindo();
+  }
 
   $("#btnAbrirComanda").addEventListener("click", function(){
     ativarMesa($("#inputMeuNome").value);
