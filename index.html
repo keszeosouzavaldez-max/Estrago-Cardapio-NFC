@@ -142,6 +142,16 @@
   }
   .mesa-fixa .total{margin-left:auto;font-weight:800;color:#3d4a63;font-size:.95rem}
 
+  /* Primeira aproximação numa mesa desativada: só o nome */
+  .nome-titulo{
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(1.9rem,8vw,3.2rem);line-height:1;margin:22px 0 4px;position:relative;
+  }
+  .nome-titulo .r{color:var(--rosa)}
+  .nome-form{position:relative}
+  .nome-form input{font-size:1.2rem;font-weight:700;padding:16px}
+  .demo-nota{color:#6b5744;font-weight:600;font-size:.88rem;margin:14px 0 0}
+
   .aviso{
     display:none;position:relative;margin-top:16px;border:2.5px solid var(--tinta);
     border-radius:16px;padding:14px 16px;font-weight:800;
@@ -510,6 +520,22 @@
     <div class="mesa-chip" id="chipMesa" aria-live="polite">Mesa 07</div>
   </header>
 
+  <!-- PRIMEIRA APROXIMAÇÃO: mesa desativada pede o nome, e só isso -->
+  <section class="tela" id="telaNome" aria-label="Abrir a mesa">
+    <div class="chegada">
+      <div class="sol" aria-hidden="true"></div>
+      <div class="mesa-fixa" aria-live="polite">
+        <span class="numero" data-mesa-rotulo>Mesa 07</span>
+      </div>
+      <h1 class="nome-titulo">Qual é o<br><span class="r">seu nome?</span></h1>
+      <div class="nome-form">
+        <p class="campo-rotulo"><label for="inputMeuNome">Seu nome</label></p>
+        <input type="text" id="inputMeuNome" placeholder="Seu nome" autocomplete="name" maxlength="24">
+        <button type="button" class="botao-grande" id="btnAbrirComanda">Abrir minha comanda</button>
+      </div>
+    </div>
+  </section>
+
   <!-- TELA INICIAL DA MESA -->
   <section class="tela" id="telaMesa" aria-label="Sua mesa">
     <div class="chegada">
@@ -690,6 +716,8 @@
   <div class="folha">
     <h2 id="tituloDemo">Simular outra tag</h2>
     <div class="mesas" id="gradeMesasDemo"></div>
+    <p class="demo-nota">Mesa desativada pede o nome na aproximação. Mesa ativa abre direto na comanda.</p>
+    <button type="button" class="botao-voltar fechar" id="btnDesativarMesaDemo">Desativar esta mesa e limpar a comanda</button>
     <button type="button" class="botao-voltar fechar" id="btnFecharDemo">Voltar</button>
   </div>
 </div>
@@ -770,18 +798,38 @@
     });
     return limpo;
   }
+  /* Mesa desativada: ninguém nela, nenhum pedido ativo. Ela só ativa
+     quando a primeira pessoa aproxima e coloca o nome. Sem nome, não
+     existe comanda nenhuma, nem uma comanda genérica esperando. */
   function estadoNovo(n){
-    var voce = novaPessoa("Você", false, []);
     return {
-      tela: "mesa", mesa: n,
-      pessoas: [voce, novaPessoa("Mesa toda", true, [voce])],
-      ativaId: voce.id, comandaVista: "mesa-inteira", divisoes: {},
+      tela: "nome", mesa: n, ativada: false,
+      pessoas: [novaPessoa("Mesa toda", true, [])],
+      ativaId: "mesa-toda", comandaVista: "mesa-inteira", divisoes: {},
       ultimoPedido: null, garcom: null, obsPedido: ""
     };
   }
+  function salvoEstaAtivo(salvo){
+    if (!salvo || !Array.isArray(salvo.pessoas)) return false;
+    var reais = salvo.pessoas.filter(function(p){
+      return p && typeof p.nome === "string" && p.nome && !p.especial;
+    });
+    if (!reais.length) return false;
+    if (salvo.ativada === true) return true;
+    if (salvo.ativada === false) return false;
+    /* Estado gravado antes desta regra: só conta como mesa ativa se já
+       tinha uma pessoa de verdade ou algum pedido. A comanda genérica
+       vazia de antes não ativa mesa nenhuma. */
+    return reais.some(function(p){ return p.nome !== "Você"; }) ||
+      salvo.pessoas.some(function(p){
+        return totalDe(mapaItensSeguro(p.enviado)) > 0 ||
+          totalDe(mapaItensSeguro(p.carrinho)) > 0;
+      });
+  }
   function carregarMesa(n){
     var salvo = lerMesaSalva(n);
-    if (!salvo || !Array.isArray(salvo.pessoas)) return estadoNovo(n);
+    /* Sem nada ativo nesta mesa, a aproximação cai na tela do nome. */
+    if (!salvoEstaAtivo(salvo)) return estadoNovo(n);
     var pessoas = salvo.pessoas.filter(function(p){
       return p && typeof p.id === "string" && typeof p.nome === "string" && p.nome;
     }).map(function(p){
@@ -811,7 +859,7 @@
       }
     });
     return {
-      tela: "mesa", mesa: n, pessoas: pessoas,
+      tela: "mesa", mesa: n, ativada: true, pessoas: pessoas,
       ativaId: ids.indexOf(salvo.ativaId) !== -1 ? salvo.ativaId : reais[0].id,
       comandaVista: (salvo.comandaVista === "mesa-inteira" || ids.indexOf(salvo.comandaVista) !== -1)
         ? salvo.comandaVista : "mesa-inteira",
@@ -827,6 +875,7 @@
   }
   function salvarMesa(){
     gravarMesaSalva(estado.mesa, {
+      ativada: !!estado.ativada,
       pessoas: estado.pessoas, ativaId: estado.ativaId,
       comandaVista: estado.comandaVista, divisoes: estado.divisoes,
       ultimoPedido: estado.ultimoPedido, garcom: estado.garcom,
@@ -855,6 +904,7 @@
   function ativa(){ return pessoaPorId(estado.ativaId) || estado.pessoas[0]; }
   function mesaToda(){ return pessoaPorId("mesa-toda"); }
   function pessoasReais(){ return estado.pessoas.filter(function(p){ return !p.especial; }); }
+  function mesaAtiva(){ return !!estado.ativada && pessoasReais().length > 0; }
   function totalMesa(){ return estado.pessoas.reduce(function(s,p){ return s + totalDe(p.enviado); }, 0); }
   function dinheiro(v){
     return v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
@@ -911,10 +961,21 @@
 
   function irPara(tela){
     estado.tela = tela;
-    var mapa = {mesa:"#telaMesa", cardapio:"#telaCardapio", revisar:"#telaRevisar", comanda:"#telaComanda"};
+    var mapa = {nome:"#telaNome", mesa:"#telaMesa", cardapio:"#telaCardapio", revisar:"#telaRevisar", comanda:"#telaComanda"};
     Object.keys(mapa).forEach(function(k){ $(mapa[k]).classList.toggle("aberta", k===tela); });
     atualizarBarra();
     window.scrollTo({top:0, behavior:"smooth"});
+    if (tela === "nome"){
+      setTimeout(function(){
+        try { $("#inputMeuNome").focus({preventScroll:true}); }
+        catch (e) { $("#inputMeuNome").focus(); }
+      }, 80);
+    }
+  }
+  /* Aproximar é isto: mesa desativada pede o nome, mesa ativa abre
+     direto na comanda de quem já está nela. */
+  function abrirAproximacao(){
+    irPara(mesaAtiva() ? "mesa" : "nome");
   }
 
   /* ----- tela inicial ----- */
@@ -937,10 +998,20 @@
       : "Na " + fmtMesa(estado.mesa);
     pintarResumoFechar();
     $$(".mesa-btn").forEach(function(b){
-      var sel = parseInt(b.dataset.mesa,10) === estado.mesa;
+      var n = parseInt(b.dataset.mesa,10);
+      var sel = n === estado.mesa;
+      var ativaNaTag = sel ? mesaAtiva() : salvoEstaAtivo(lerMesaSalva(n));
       b.classList.toggle("sel", sel);
       b.setAttribute("aria-pressed", sel ? "true" : "false");
+      b.setAttribute("aria-label", "Simular a tag da " + fmtMesa(n) +
+        (ativaNaTag ? ", ativa" : ", desativada"));
+      var rotulo = b.querySelector("small");
+      if (rotulo) rotulo.textContent = ativaNaTag ? "ativa" : "desativada";
     });
+    var btnDesativar = $("#btnDesativarMesaDemo");
+    if (btnDesativar){
+      btnDesativar.textContent = "Desativar a " + fmtMesa(estado.mesa) + " e limpar a comanda";
+    }
     pintarBotaoPedir();
     atualizarBarra();
     salvarMesa();
@@ -1033,6 +1104,55 @@
     pintarBotaoPedir();
     atualizarBarra();
     salvarMesa();
+  }
+
+  /* O nome é o que ativa a mesa: nasce a primeira comanda, no nome de
+     quem aproximou. Daí em diante a mesa está ativa e a tela do nome
+     não volta, nem depois do primeiro pedido, nem aproximando de novo. */
+  function ativarMesa(nomeBruto){
+    var nome = (nomeBruto || "").trim().replace(/\s+/g, " ");
+    if (!nome){
+      toast("Coloque seu nome para abrir a comanda.");
+      $("#inputMeuNome").focus();
+      return null;
+    }
+    if (nome.toLowerCase() === "mesa toda"){
+      toast("Esse é o nome do pedido compartilhado. Coloque o seu nome.");
+      $("#inputMeuNome").focus();
+      return null;
+    }
+    var p = novaPessoa(nome, false, estado.pessoas);
+    estado.pessoas.splice(estado.pessoas.length - 1, 0, p);
+    estado.ativada = true;
+    estado.ativaId = p.id;
+    $("#inputMeuNome").value = "";
+    pintarMesa();
+    pintarComandas();
+    pintarCardapio();
+    pintarAvisos();
+    pintarComanda();
+    irPara("mesa");
+    return p;
+  }
+  /* Só para a demonstração repetir a primeira aproximação: volta a
+     mesa para desativada, como se ninguém tivesse sentado nela. */
+  function desativarMesaAtual(){
+    var n = estado.mesa;
+    delete memoriaMesas[n];
+    try { window.localStorage.removeItem(chaveMesa(n)); } catch (e) { /* idem */ }
+    estado = estadoNovo(n);
+    $("#obsPedido").value = "";
+    $("#inputMeuNome").value = "";
+    $("#inputNovaPessoa").value = "";
+    $("#inputNovaPessoaFolha").value = "";
+    pintarMesa();
+    pintarComandas();
+    pintarCardapio();
+    pintarAvisos();
+    pintarComanda();
+    fecharFolha("#veuDemo");
+    abrirAproximacao();
+    toast(fmtMesa(n) + " desativada.");
   }
 
   function adicionarPessoa(nomeBruto){
@@ -1404,6 +1524,7 @@
     if (n !== estado.mesa){
       estado = carregarMesa(n);
       $("#obsPedido").value = estado.obsPedido || "";
+      $("#inputMeuNome").value = "";
       $("#inputNovaPessoa").value = "";
       $("#inputNovaPessoaFolha").value = "";
       try {
@@ -1415,7 +1536,7 @@
     pintarCardapio();
     pintarAvisos();
     pintarComanda();
-    irPara("mesa");
+    abrirAproximacao();
   }
 
   function montarGradeDemo(){
@@ -1448,7 +1569,14 @@
   pintarCardapio();
   pintarAvisos();
   pintarComanda();
-  irPara("mesa");
+  abrirAproximacao();
+
+  $("#btnAbrirComanda").addEventListener("click", function(){
+    ativarMesa($("#inputMeuNome").value);
+  });
+  $("#inputMeuNome").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ ev.preventDefault(); $("#btnAbrirComanda").click(); }
+  });
 
   $("#obsPedido").addEventListener("input", function(ev){
     estado.obsPedido = ev.target.value;
@@ -1505,8 +1633,9 @@
   $("#btnEnviar").addEventListener("click", enviarPedido);
   $("#btnComandaPedir").addEventListener("click", function(){ irPara("cardapio"); });
 
-  $("#btnDemoTag").addEventListener("click", function(){ abrirFolha("#veuDemo"); });
+  $("#btnDemoTag").addEventListener("click", function(){ pintarMesa(); abrirFolha("#veuDemo"); });
   $("#btnFecharDemo").addEventListener("click", function(){ fecharFolha("#veuDemo"); });
+  $("#btnDesativarMesaDemo").addEventListener("click", desativarMesaAtual);
   ["#veuDemo", "#veuPessoa", "#veuGarcom"].forEach(function(sel){
     $(sel).addEventListener("click", function(ev){
       if (ev.target === this) fecharFolha(sel);
