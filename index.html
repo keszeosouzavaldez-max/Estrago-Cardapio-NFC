@@ -70,6 +70,36 @@
   }
   .wrap{max-width:1080px;margin:0 auto;padding:0 16px 120px}
 
+
+  /* Portão de abertura: a nuvem manda. Nada da mesa aparece antes da
+     primeira leitura, para sessão antiga deste aparelho não ressuscitar. */
+  .veu-abrindo{
+    position:fixed;inset:0;z-index:80;background:var(--papel);
+    background-image:radial-gradient(rgba(46,33,24,.055) 1px, transparent 1.4px);
+    background-size:22px 22px;display:grid;place-items:center;padding:20px;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 20px);
+  }
+  .veu-abrindo.oculto{display:none}
+  .abrindo-card{
+    width:min(420px,100%);text-align:center;background:var(--papel-claro);
+    border:2.5px solid var(--tinta);border-radius:22px;box-shadow:var(--sombra);
+    padding:30px 24px 26px;
+  }
+  .abrindo-mesa{
+    font-family:"Titan One",system-ui,sans-serif;text-transform:uppercase;
+    font-size:clamp(2rem,9vw,2.8rem);line-height:1;color:var(--azul);margin:16px 0 6px;
+  }
+  .abrindo-status{font-weight:700;color:#6b5744;margin:0 0 18px}
+  .girando{
+    width:38px;height:38px;margin:0 auto;border-radius:50%;
+    border:4px solid var(--rosa-claro);border-top-color:var(--rosa);
+    animation:gira .8s linear infinite;
+  }
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .abrindo-acoes{display:grid;gap:10px;margin-top:18px}
+  .abrindo-acoes[hidden]{display:none}
+  .abrindo-acoes .botao-grande{margin-top:0}
+
   .demo-faixa{
     background:var(--azul);color:#fff;text-align:center;
     font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
@@ -521,6 +551,20 @@
   <button type="button" id="btnDemoTag">Simular tag de outra mesa</button>
 </div>
 
+
+<div class="veu-abrindo" id="veuAbrindo" role="status" aria-live="polite">
+  <div class="abrindo-card">
+    <p class="assinatura">ESTRAGO <span class="estrela">*</span> BAR <span class="estrela">*</span></p>
+    <p class="abrindo-mesa" id="abrindoMesa">Mesa 07</p>
+    <p class="abrindo-status" id="abrindoStatus">Abrindo a mesa…</p>
+    <div class="girando" id="abrindoGirando" aria-hidden="true"></div>
+    <div class="abrindo-acoes" id="abrindoAcoes" hidden>
+      <button type="button" class="botao-grande" id="btnTentarNuvem">Tentar de novo</button>
+      <button type="button" class="botao-voltar" id="btnContinuarSemNuvem">Continuar sem conexão</button>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
   <header class="topo">
     <div>
@@ -951,7 +995,9 @@
   var NUVEM_CHAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6emxmdm94YnRueml1ZXhpemFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MjgzNTksImV4cCI6MjExNDAwNDM1OX0.8z1Jv75SsFjeDEGznx6876scOZo2iInUE_wdWD3QyMA";
   var nuvem = {
     dados: null, online: false, tentou: false, carregou: false,
-    escrevendo: false, fila: {}, hashMesa: null, mesaHashNumero: null
+    escrevendo: false, fila: {}, hashMesa: null, mesaHashNumero: null,
+    revelado: false, tentativasAbertura: 0, ultimoSalvoEm: null,
+    timerRetry: null
   };
   function chaveMesaNuvem(n){ return (n < 10 ? "0" : "") + n; }
   function cabecalhosNuvem(extra){
@@ -962,9 +1008,18 @@
   function marcarStatusNuvem(){
     var el = document.getElementById("statusNuvem");
     if (!el) return;
-    el.textContent = nuvem.online ? "conectado"
-      : (nuvem.tentou ? "sem conexão" : "conectando");
-    el.classList.toggle("on", nuvem.online);
+    var pendente = nuvem.escrevendo || Object.keys(nuvem.fila).length > 0;
+    if (pendente && nuvem.online){
+      el.textContent = "salvando…";
+    } else if (pendente && nuvem.tentou){
+      el.textContent = "sem conexão · tentando salvar de novo";
+    } else if (nuvem.online){
+      el.textContent = "conectado" + (nuvem.ultimoSalvoEm
+        ? " · salvo " + nuvem.ultimoSalvoEm : "");
+    } else {
+      el.textContent = nuvem.tentou ? "sem conexão · tentando de novo" : "conectando";
+    }
+    el.classList.toggle("on", nuvem.online && !pendente);
   }
   function dadosBase(d){
     var base = {};
@@ -979,10 +1034,10 @@
     if (typeof base.vendasHojeBase !== "number") base.vendasHojeBase = 0;
     return base;
   }
-  function fetchComPrazo(url, opcoes){
+  function fetchComPrazo(url, opcoes, prazoMs){
     if (typeof AbortController === "undefined") return fetch(url, opcoes);
     var controle = new AbortController();
-    var timer = setTimeout(function(){ controle.abort(); }, 8000);
+    var timer = setTimeout(function(){ controle.abort(); }, prazoMs || 8000);
     opcoes.signal = controle.signal;
     return fetch(url, opcoes).then(function(r){
       clearTimeout(timer);
@@ -992,10 +1047,10 @@
       throw erro;
     });
   }
-  function buscarNuvem(){
+  function buscarNuvem(prazoMs){
     return fetchComPrazo(NUVEM_URL + "/rest/v1/estado?id=eq.noite&select=dados", {
       headers: cabecalhosNuvem(), cache: "no-store"
-    }).then(function(r){
+    }, prazoMs).then(function(r){
       if (!r.ok) throw new Error("nuvem " + r.status);
       return r.json();
     }).then(function(linhas){
@@ -1003,8 +1058,10 @@
     });
   }
   function gravarNuvem(dados, somenteSeNaoExistir){
+    /* Sem keepalive: corpo grande com keepalive é recusado pelo
+       navegador e a escrita some sem erro visível. */
     return fetchComPrazo(NUVEM_URL + "/rest/v1/estado?on_conflict=id", {
-      method: "POST", keepalive: true,
+      method: "POST",
       headers: cabecalhosNuvem({
         "Content-Type": "application/json",
         Prefer: "resolution=" +
@@ -1031,49 +1088,164 @@
       abertaEm: estado.abertaEm || null
     };
   }
-  function sincronizarMesa(){
-    nuvem.fila[estado.mesa] = serializarMesaNuvem();
+  /* Toda mudança desta mesa entra na fila com a intenção dela:
+     "ativar" (primeiro nome numa mesa desativada), "atualizar"
+     (pedido, pessoa, chamada), "desativar" (controle da demonstração)
+     ou "reativar" (desativou e ativou de novo antes de gravar).
+     A intenção é o que impede uma escrita atrasada de ressuscitar
+     mesa que o garçom já fechou, ou de atropelar mesa que outra
+     pessoa já ativou. */
+  function sincronizarMesa(tipo){
+    var anterior = nuvem.fila[estado.mesa];
+    var tipoFinal = tipo || "atualizar";
+    if (anterior){
+      if (anterior.tipo === "ativar" && tipoFinal === "atualizar"){
+        tipoFinal = "ativar";
+      } else if (anterior.tipo === "desativar" && tipoFinal === "ativar"){
+        tipoFinal = "reativar";
+      } else if (anterior.tipo === "reativar" && tipoFinal === "atualizar"){
+        tipoFinal = "reativar";
+      }
+    }
+    nuvem.fila[estado.mesa] = {
+      snapshot: serializarMesaNuvem(), tipo: tipoFinal,
+      tentativas: anterior ? anterior.tentativas : 0
+    };
+    marcarStatusNuvem();
     processarFilaNuvem();
+  }
+  function mesaRemotaAtiva(mesaRemota){
+    return !!(mesaRemota && mesaRemota.ativa &&
+      Array.isArray(mesaRemota.pessoas) && mesaRemota.pessoas.length);
+  }
+  /* Confirmação de verdade: depois de gravar, relê a linha e confere
+     se esta mesa chegou lá com as pessoas e os pedidos do snapshot.
+     Sem isso, "salvo" seria só esperança. */
+  function confirmarGravacao(numero, snapshot){
+    return buscarNuvem().then(function(dadosRemotos){
+      var dados = dadosBase(dadosRemotos);
+      var mesa = dados.mesas[chaveMesaNuvem(numero)];
+      if (!mesa) throw new Error("confirmacao: mesa ausente");
+      if (!!mesa.ativa !== !!snapshot.ativa){
+        var erro = new Error("confirmacao: ativa divergente");
+        erro.mesaRemota = mesa;
+        erro.dadosRemotos = dados;
+        throw erro;
+      }
+      if (snapshot.ativa){
+        var idsPedidos = {};
+        (Array.isArray(mesa.pedidos) ? mesa.pedidos : []).forEach(function(pd){
+          if (pd && pd.id) idsPedidos[pd.id] = true;
+        });
+        var faltou = (snapshot.pedidos || []).some(function(pd){
+          return pd && pd.id && !idsPedidos[pd.id];
+        });
+        var idsPessoas = {};
+        (Array.isArray(mesa.pessoas) ? mesa.pessoas : []).forEach(function(p){
+          if (p && p.id) idsPessoas[p.id] = true;
+        });
+        faltou = faltou || (snapshot.pessoas || []).some(function(p){
+          return p && p.id && !idsPessoas[p.id];
+        });
+        if (faltou) throw new Error("confirmacao: faltou item");
+      }
+      return dados;
+    });
   }
   function processarFilaNuvem(){
     if (nuvem.escrevendo) return;
     var numeros = Object.keys(nuvem.fila);
-    if (!numeros.length) return;
+    if (!numeros.length){ marcarStatusNuvem(); return; }
     var numero = parseInt(numeros[0], 10);
-    var snapshot = nuvem.fila[numero];
+    var entrada = nuvem.fila[numero];
+    var snapshot = entrada.snapshot;
     var snapshotJson = JSON.stringify(snapshot);
     nuvem.escrevendo = true;
-    var gravou = false;
+    marcarStatusNuvem();
+    var desfecho = "erro";
+    /* 1. Relê a linha. 2. Funde só esta mesa. 3. Grava.
+       4. Relê e confirma. Qualquer passo falhando mantém a fila
+       e tenta de novo com espera crescente, sem perder o pedido. */
     buscarNuvem().then(function(dadosRemotos){
       var dados = dadosBase(dadosRemotos);
       var chave = chaveMesaNuvem(numero);
       var existente = dados.mesas[chave];
+      if (entrada.tipo === "atualizar" && nuvem.carregou &&
+          !mesaRemotaAtiva(existente)){
+        /* O garçom fechou, ou o gerente reiniciou o dia, enquanto
+           esta escrita esperava. A nuvem manda: não ressuscita. */
+        desfecho = "abortado";
+        delete nuvem.fila[numero];
+        nuvem.dados = dados;
+        nuvem.online = true; nuvem.tentou = true;
+        if (estado.mesa === numero){
+          aplicarMesaRemota(existente || null, {forcar: true});
+        }
+        return null;
+      }
+      if (entrada.tipo === "ativar" && mesaRemotaAtiva(existente)){
+        /* Outra pessoa ativou esta mesa primeiro. Adota a dela. */
+        desfecho = "abortado";
+        delete nuvem.fila[numero];
+        nuvem.dados = dados;
+        nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
+        if (estado.mesa === numero){
+          aplicarMesaRemota(existente, {forcar: true});
+          toast("A " + fmtMesa(numero) + " já estava ativa.");
+        }
+        return null;
+      }
       var mesaFinal = {};
       if (existente && typeof existente === "object"){
         Object.keys(existente).forEach(function(k){ mesaFinal[k] = existente[k]; });
       }
       Object.keys(snapshot).forEach(function(k){ mesaFinal[k] = snapshot[k]; });
       dados.mesas[chave] = mesaFinal;
-      return gravarNuvem(dados);
-    }).then(function(dadosGravados){
-      gravou = true;
-      nuvem.dados = dadosBase(dadosGravados);
-      nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
-      if (JSON.stringify(nuvem.fila[numero]) === snapshotJson){
+      return gravarNuvem(dados).then(function(){
+        return confirmarGravacao(numero, snapshot);
+      }).then(function(dadosConfirmados){
+        desfecho = "gravado";
+        nuvem.dados = dadosConfirmados;
+        nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
+        nuvem.ultimoSalvoEm = new Date().toLocaleTimeString("pt-BR",
+          {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+        var atual = nuvem.fila[numero];
+        if (atual && JSON.stringify(atual.snapshot) === snapshotJson){
+          delete nuvem.fila[numero];
+        }
+        if (estado.mesa === numero){
+          nuvem.hashMesa = JSON.stringify(
+            nuvem.dados.mesas[chaveMesaNuvem(numero)] || null);
+          nuvem.mesaHashNumero = numero;
+        }
+      });
+    }).catch(function(erro){
+      if (erro && erro.mesaRemota && entrada.tipo === "atualizar" &&
+          !mesaRemotaAtiva(erro.mesaRemota)){
+        /* Fechou entre a nossa gravação e a confirmação. Adota o
+           fechamento em vez de tentar gravar por cima dele. */
+        desfecho = "abortado";
         delete nuvem.fila[numero];
+        nuvem.dados = erro.dadosRemotos;
+        nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
+        if (estado.mesa === numero){
+          aplicarMesaRemota(erro.mesaRemota, {forcar: true});
+        }
+        return;
       }
-      if (estado.mesa === numero){
-        nuvem.hashMesa = JSON.stringify(
-          nuvem.dados.mesas[chaveMesaNuvem(numero)] || null);
-        nuvem.mesaHashNumero = numero;
-      }
-      marcarStatusNuvem();
-    }).catch(function(){
+      desfecho = "erro";
       nuvem.online = false; nuvem.tentou = true;
-      marcarStatusNuvem();
+      entrada.tentativas += 1;
     }).then(function(){
       nuvem.escrevendo = false;
-      if (gravou && Object.keys(nuvem.fila).length) processarFilaNuvem();
+      marcarStatusNuvem();
+      if (desfecho === "erro"){
+        var espera = Math.min(8000, 700 * Math.pow(2, entrada.tentativas));
+        clearTimeout(nuvem.timerRetry);
+        nuvem.timerRetry = setTimeout(processarFilaNuvem, espera);
+      } else if (Object.keys(nuvem.fila).length){
+        processarFilaNuvem();
+      }
     });
   }
   function horaDeIso(hora){
@@ -1115,9 +1287,16 @@
         }) : [];
     if (!mesaRemota || !mesaRemota.ativa || !pessoasRemotas.length){
       var n = estado.mesa;
+      /* A nuvem manda: mesa desativada ou ausente apaga a sessão
+         guardada neste aparelho. Nada de nome antigo ressuscitar. */
+      delete memoriaMesas[n];
+      try { window.localStorage.removeItem(chaveMesa(n)); } catch (e) { /* idem */ }
       estado = estadoNovo(n);
-      var obs = document.getElementById("obsPedido");
-      if (obs) obs.value = "";
+      ["obsPedido", "inputMeuNome", "inputNovaPessoa", "inputNovaPessoaFolha"]
+        .forEach(function(id){
+          var campo = document.getElementById(id);
+          if (campo) campo.value = "";
+        });
       pintarMesa(); pintarComandas(); pintarCardapio();
       pintarAvisos(); pintarComanda();
       abrirAproximacao();
@@ -1191,6 +1370,13 @@
            ? mesaRemota.chamada.hora : null}
       : null;
     if (!pessoaPorId(estado.ativaId)) estado.ativaId = pessoas[0].id;
+    if (estado.ultimoPedido && !pessoasRemotas.some(function(p){
+      return p.nome === estado.ultimoPedido.nome;
+    })) estado.ultimoPedido = null;
+    var obsCampo = document.getElementById("obsPedido");
+    if (obsCampo && document.activeElement !== obsCampo){
+      obsCampo.value = estado.obsPedido || "";
+    }
     var ids = pessoas.map(function(p){ return p.id; });
     Object.keys(estado.divisoes).forEach(function(itemId){
       estado.divisoes[itemId] = estado.divisoes[itemId].filter(function(id){
@@ -1213,40 +1399,95 @@
     }
     return true;
   }
+  function adotarDadosDaNuvem(dadosRemotos, silencioso){
+    nuvem.dados = dadosBase(dadosRemotos);
+    nuvem.online = true; nuvem.tentou = true; nuvem.carregou = true;
+    marcarStatusNuvem();
+    aplicarMesaRemota(
+      nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null,
+      {forcar: !nuvem.revelado, silencioso: !!silencioso || !nuvem.revelado});
+    if (!nuvem.revelado) revelarApp();
+  }
+  function buscarEAplicar(prazoMs){
+    return buscarNuvem(prazoMs).then(function(dadosRemotos){
+      if (dadosRemotos){
+        adotarDadosDaNuvem(dadosRemotos);
+        return true;
+      }
+      /* Linha ainda não existe: cria com as mesas vazias, sem apagar
+         nada se outro aplicativo criar a linha no mesmo instante. */
+      return gravarNuvem(dadosBase(null), true).then(function(){
+        return buscarNuvem(prazoMs);
+      }).then(function(dadosAgora){
+        adotarDadosDaNuvem(dadosAgora, true);
+        return true;
+      });
+    });
+  }
+  /* Polling de 2 em 2 segundos, sempre: o que o garçom lançou, a
+     chamada que ele atendeu e o fechamento que ele fez aparecem
+     aqui sozinhos, inclusive voltar a pedir o nome. Com escrita
+     pendente, a fila grava primeiro e a leitura seguinte adota. */
   function atualizarDaNuvem(){
     if (nuvem.escrevendo) return;
     if (Object.keys(nuvem.fila).length){ processarFilaNuvem(); return; }
-    buscarNuvem().then(function(dadosRemotos){
-      nuvem.online = true; nuvem.tentou = true;
-      marcarStatusNuvem();
-      if (!dadosRemotos){
-        /* Linha ainda não existe: cria com as mesas vazias, sem apagar
-           nada se outro aplicativo criar a linha no mesmo instante. */
-        return gravarNuvem(dadosBase(null), true).then(function(){
-          return buscarNuvem();
-        }).then(function(dadosAgora){
-          nuvem.dados = dadosBase(dadosAgora);
-          nuvem.carregou = true;
-          aplicarMesaRemota(
-            nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null,
-            {silencioso: true});
-        });
-      }
-      nuvem.dados = dadosBase(dadosRemotos);
-      nuvem.carregou = true;
-      aplicarMesaRemota(
-        nuvem.dados.mesas[chaveMesaNuvem(estado.mesa)] || null);
-    }).catch(function(){
+    buscarEAplicar().catch(function(){
       nuvem.online = false; nuvem.tentou = true;
       marcarStatusNuvem();
     });
   }
+  function mostrarPortao(){
+    var veu = document.getElementById("veuAbrindo");
+    if (!veu) return;
+    document.getElementById("abrindoMesa").textContent = fmtMesa(estado.mesa);
+    document.getElementById("abrindoStatus").textContent =
+      "Abrindo a " + fmtMesa(estado.mesa) + "…";
+    document.getElementById("abrindoGirando").hidden = false;
+    document.getElementById("abrindoAcoes").hidden = true;
+    veu.classList.remove("oculto");
+  }
+  function revelarApp(){
+    nuvem.revelado = true;
+    var veu = document.getElementById("veuAbrindo");
+    if (veu) veu.classList.add("oculto");
+    marcarStatusNuvem();
+  }
+  /* Primeira leitura antes de mostrar qualquer coisa da mesa: se a
+     nuvem diz que a mesa está desativada ou nem existe, o estado
+     guardado neste aparelho é apagado e a tela é a do nome. Só sem
+     conexão de verdade, depois de tentar, é que a pessoa pode
+     escolher continuar com o que está no aparelho. */
+  function primeiraLeitura(){
+    mostrarPortao();
+    buscarEAplicar(4500).catch(function(){
+      nuvem.online = false; nuvem.tentou = true;
+      nuvem.tentativasAbertura += 1;
+      marcarStatusNuvem();
+      if (nuvem.tentativasAbertura < 2){
+        setTimeout(primeiraLeitura, 900);
+        return;
+      }
+      document.getElementById("abrindoStatus").textContent =
+        "Sem conexão com a casa agora.";
+      document.getElementById("abrindoGirando").hidden = true;
+      document.getElementById("abrindoAcoes").hidden = false;
+    });
+  }
+  function continuarSemConexao(){
+    var obs = document.getElementById("obsPedido");
+    if (obs) obs.value = estado.obsPedido || "";
+    pintarMesa();
+    pintarComandas();
+    pintarCardapio();
+    pintarAvisos();
+    pintarComanda();
+    revelarApp();
+    abrirAproximacao();
+  }
   function iniciarNuvem(){
     marcarStatusNuvem();
-    atualizarDaNuvem();
-    setInterval(function(){
-      if (!document.hidden) atualizarDaNuvem();
-    }, 2000);
+    primeiraLeitura();
+    setInterval(atualizarDaNuvem, 2000);
     window.addEventListener("online", atualizarDaNuvem);
     document.addEventListener("visibilitychange", function(){
       if (document.visibilityState === "visible") atualizarDaNuvem();
@@ -1255,7 +1496,7 @@
 
   var mesaInicial = 7;
   var mesaParam = parseInt(new URLSearchParams(window.location.search).get("mesa"), 10);
-  if (!isNaN(mesaParam) && mesaParam >= 1 && mesaParam <= 99) mesaInicial = mesaParam;
+  if (!isNaN(mesaParam) && mesaParam >= 1 && mesaParam <= 12) mesaInicial = mesaParam;
   var estado = carregarMesa(mesaInicial);
 
   function $(s, raiz){ return (raiz || document).querySelector(s); }
@@ -1507,7 +1748,7 @@
     pintarAvisos();
     pintarComanda();
     irPara("mesa");
-    sincronizarMesa();
+    sincronizarMesa("ativar");
     return p;
   }
   /* Só para a demonstração repetir a primeira aproximação: volta a
@@ -1528,7 +1769,7 @@
     pintarComanda();
     fecharFolha("#veuDemo");
     abrirAproximacao();
-    sincronizarMesa();
+    sincronizarMesa("desativar");
     toast(fmtMesa(n) + " desativada.");
   }
 
@@ -1922,29 +2163,47 @@
   /* Encostar em outra tag abre a tela inicial daquela mesa, com a comanda
      dela do jeito que ficou. A mesa anterior fica guardada como estava. */
   function trocarMesa(n){
+    if (n < 1 || n > 12) return;
     salvarMesa();
-    if (n !== estado.mesa){
-      estado = carregarMesa(n);
-      $("#obsPedido").value = estado.obsPedido || "";
-      $("#inputMeuNome").value = "";
-      $("#inputNovaPessoa").value = "";
-      $("#inputNovaPessoaFolha").value = "";
-      try {
-        window.history.replaceState(null, "", "?mesa=" + (n < 10 ? "0" + n : n));
-      } catch (e) { /* o link segue como estava */ }
+    if (n === estado.mesa){
+      atualizarDaNuvem();
+      return;
     }
-    pintarMesa();
-    pintarComandas();
-    pintarCardapio();
-    pintarAvisos();
-    pintarComanda();
-    abrirAproximacao();
-    if (nuvem.carregou && !nuvem.fila[n]){
+    /* O guardado neste aparelho entra só como rascunho de carrinho.
+       Quem decide pessoas e pedidos é a nuvem, aplicada antes de
+       pintar: mesa desativada lá apaga o rascunho e pede o nome. */
+    estado = carregarMesa(n);
+    estado.tela = "nome";
+    $("#obsPedido").value = estado.obsPedido || "";
+    $("#inputMeuNome").value = "";
+    $("#inputNovaPessoa").value = "";
+    $("#inputNovaPessoaFolha").value = "";
+    try {
+      window.history.replaceState(null, "", "?mesa=" + (n < 10 ? "0" + n : n));
+    } catch (e) { /* o link segue como estava */ }
+    if (nuvem.fila[n]){
+      /* Escrita desta mesa ainda pendente: mostra o snapshot que
+         está subindo; se a nuvem tiver fechado a mesa, a escrita
+         aborta e adota o fechamento. */
+      pintarMesa();
+      pintarComandas();
+      pintarCardapio();
+      pintarAvisos();
+      pintarComanda();
+      abrirAproximacao();
+      processarFilaNuvem();
+      return;
+    }
+    if (nuvem.carregou){
       aplicarMesaRemota(
         (nuvem.dados && nuvem.dados.mesas[chaveMesaNuvem(n)]) || null,
-        {silencioso: true});
+        {forcar: true, silencioso: true});
+      atualizarDaNuvem();
+      return;
     }
-    atualizarDaNuvem();
+    nuvem.revelado = false;
+    nuvem.tentativasAbertura = 0;
+    primeiraLeitura();
   }
 
   function montarGradeDemo(){
@@ -1971,14 +2230,16 @@
   /* ----- ligações ----- */
   montarGradeDemo();
   montarItens();
-  $("#obsPedido").value = estado.obsPedido || "";
-  pintarMesa();
-  pintarComandas();
-  pintarCardapio();
-  pintarAvisos();
-  pintarComanda();
-  abrirAproximacao();
+  /* Nada da mesa é pintado antes da primeira leitura da nuvem:
+     o portão cobre a tela e a nuvem decide se pede o nome ou
+     abre direto na comanda. */
   iniciarNuvem();
+
+  $("#btnTentarNuvem").addEventListener("click", function(){
+    nuvem.tentativasAbertura = 0;
+    primeiraLeitura();
+  });
+  $("#btnContinuarSemNuvem").addEventListener("click", continuarSemConexao);
 
   $("#btnAbrirComanda").addEventListener("click", function(){
     ativarMesa($("#inputMeuNome").value);
@@ -2084,6 +2345,7 @@
   if (!temSwNaRaiz) return;
   window.addEventListener("load", function(){
     navigator.serviceWorker.register("sw.js", {scope: "./"})
+      .then(function(reg){ if (reg) reg.update(); })
       .catch(function(){ /* sem service worker, o cardápio segue normal */ });
   });
 })();
