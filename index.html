@@ -330,6 +330,34 @@
   }
   .barra-pedido button:disabled{background:#6b5744;border-color:#6b5744;cursor:not-allowed}
 
+  .preco-item{font-weight:800;font-size:1.05rem;color:var(--azul)}
+  .categoria.comecar .preco-item{color:var(--rosa)}
+  .subtotal-item{font-weight:700;font-size:.85rem;color:#6b5744}
+  .linha-rev .preco-linha{flex:none;font-weight:800;white-space:nowrap}
+  .total-rev{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    border-top:2.5px solid var(--tinta);margin-top:6px;padding-top:12px;
+    font-weight:800;font-size:1.05rem;
+  }
+  .total-rev .valor{font-family:"Titan One",system-ui,sans-serif;font-size:1.35rem;color:var(--rosa)}
+  .grupo-comanda li .valor{margin-left:auto;font-weight:800;white-space:nowrap}
+  .total-mesa-box{
+    display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;
+    background:var(--tinta);color:var(--papel);border:2.5px solid var(--tinta);
+    border-radius:var(--raio);box-shadow:4px 4px 0 var(--rosa);
+    padding:15px 17px;margin-bottom:12px;font-weight:800;
+  }
+  .total-mesa-box .valor{font-family:"Titan One",system-ui,sans-serif;font-size:1.45rem}
+  .total-mesa-box small{display:block;font-weight:700;color:#D8C6B2;font-size:.82rem}
+  .resumo-fechar{
+    background:#fff;border:2.5px solid var(--tinta);border-radius:16px;
+    box-shadow:4px 4px 0 var(--rosa);padding:14px 16px;margin-bottom:14px;
+  }
+  .resumo-fechar h3{margin:0 0 8px;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8a7460}
+  .resumo-fechar .linha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-weight:700}
+  .resumo-fechar .linha small{display:block;font-weight:600;color:#8a7460;font-size:.8rem}
+  .resumo-fechar .linha.total{border-top:2px dashed #C9B49C;margin-top:6px;padding-top:10px;font-weight:800;font-size:1.05rem}
+
   /* Revisão */
   .comanda{
     background:var(--papel-claro);border:2.5px solid var(--tinta);border-radius:6px;
@@ -469,7 +497,7 @@
 <body>
 
 <div class="demo-faixa">
-  <span>Demonstração</span>
+  <span>Demonstração · preços de demonstração</span>
   <button type="button" id="btnDemoTag">Simular tag de outra mesa</button>
 </div>
 
@@ -592,6 +620,7 @@
         <p id="revCabeca"></p>
       </div>
       <div id="revLinhas"></div>
+      <div class="total-rev" id="revTotal"></div>
       <p class="campo-rotulo"><label for="obsPedido">Observação</label></p>
       <textarea id="obsPedido" rows="2" maxlength="160" placeholder="Exemplo: caipirinha com pouco açúcar"></textarea>
     </div>
@@ -629,6 +658,7 @@
 <div class="veu" id="veuGarcom" role="dialog" aria-modal="true" aria-labelledby="tituloGarcom">
   <div class="folha">
     <h2 id="tituloGarcom">Chamar garçom</h2>
+    <div class="resumo-fechar" id="resumoFechar"></div>
     <div class="motivos">
       <button type="button" class="motivo fechar-conta" data-motivo="Fechar a conta">
         <span>Fechar a conta<small id="motivoFecharSub">Na sua mesa</small></span>
@@ -671,23 +701,23 @@
   "use strict";
 
   var ITENS = [
-    {id:"caip-limao",    estacao:"bar",     nome:"Caipirinha de limão", desc:"Cachaça, limão e gelo. A da frase da casa: se a vida te der limões, vem pro Estrago.", selo:"Da casa"},
-    {id:"caip-melancia", estacao:"bar",     nome:"Caipirinha de melancia, hortelã e gengibre", desc:"Refrescante e com aquele toque picante no final."},
-    {id:"chopp",         estacao:"bar",     nome:"Chopp Brahma", desc:"Tirado na hora, com espuma do jeito certo."},
-    {id:"aperol",        estacao:"bar",     nome:"Aperol Spritz", desc:"Na quinta tem double. Amanhã você lida com isso.", selo:"Double na quinta", seloClasse:"azul"},
-    {id:"antarctica",    estacao:"bar",     nome:"Antártica", desc:"Garrafa gelada, direto da geladeira da casa."},
-    {id:"original",      estacao:"bar",     nome:"Original", desc:"Garrafa gelada para acompanhar a porção."},
-    {id:"corona",        estacao:"bar",     nome:"Corona", desc:"Garrafa gelada, leve para começar a noite."},
-    {id:"pastelzinho",   estacao:"cozinha", nome:"Pastelzinho do Estrago", desc:"O item assinatura da casa. Já virou obrigação pedir.", selo:"Assinatura"},
-    {id:"lula",          estacao:"cozinha", nome:"Lula empanada", desc:"Dourada e crocante, com a maionese da casa."},
-    {id:"frango",        estacao:"cozinha", nome:"Frango a passarinho", desc:"Na bandeja da casa, com molho para mergulhar."},
-    {id:"torresmo",      estacao:"cozinha", nome:"Torresmo", desc:"Crocante por fora, macio por dentro."},
-    {id:"calabresa",     estacao:"cozinha", nome:"Calabresa", desc:"Acebolada, do jeito de boteco."},
-    {id:"pork-fries",    estacao:"cozinha", nome:"Pork fries", desc:"Fritas com porco desfiado por cima, para dividir."},
-    {id:"provolone",     estacao:"cozinha", nome:"Provolone à milanesa", desc:"Casquinha crocante e queijo puxando."},
-    {id:"bolinhos",      estacao:"cozinha", nome:"Bolinhos de costela", desc:"Recheio generoso, fritos na hora."},
-    {id:"lanche-pernil", estacao:"cozinha", nome:"Lanche de pernil de estádio", desc:"Pernil suculento no pão, clássico de arquibancada."},
-    {id:"pf",            estacao:"cozinha", nome:"PF do fim de semana", desc:"Prato rotativo de sexta a domingo. O da semana a casa anuncia no balcão.", selo:"Sex a dom", seloClasse:"verde"}
+    {id:"caip-limao",    estacao:"bar",     nome:"Caipirinha de limão", preco:28, desc:"Cachaça, limão e gelo. A da frase da casa: se a vida te der limões, vem pro Estrago.", selo:"Da casa"},
+    {id:"caip-melancia", estacao:"bar",     nome:"Caipirinha de melancia, hortelã e gengibre", preco:30, desc:"Refrescante e com aquele toque picante no final."},
+    {id:"chopp",         estacao:"bar",     nome:"Chopp Brahma", preco:14, desc:"Tirado na hora, com espuma do jeito certo."},
+    {id:"aperol",        estacao:"bar",     nome:"Aperol Spritz", preco:34, desc:"Na quinta tem double. Amanhã você lida com isso.", selo:"Double na quinta", seloClasse:"azul"},
+    {id:"antarctica",    estacao:"bar",     nome:"Antártica", preco:16, desc:"Garrafa gelada, direto da geladeira da casa."},
+    {id:"original",      estacao:"bar",     nome:"Original", preco:17, desc:"Garrafa gelada para acompanhar a porção."},
+    {id:"corona",        estacao:"bar",     nome:"Corona", preco:18, desc:"Garrafa gelada, leve para começar a noite."},
+    {id:"pastelzinho",   estacao:"cozinha", nome:"Pastelzinho do Estrago", preco:32, desc:"O item assinatura da casa. Já virou obrigação pedir.", selo:"Assinatura"},
+    {id:"lula",          estacao:"cozinha", nome:"Lula empanada", preco:58, desc:"Dourada e crocante, com a maionese da casa."},
+    {id:"frango",        estacao:"cozinha", nome:"Frango a passarinho", preco:52, desc:"Na bandeja da casa, com molho para mergulhar."},
+    {id:"torresmo",      estacao:"cozinha", nome:"Torresmo", preco:44, desc:"Crocante por fora, macio por dentro."},
+    {id:"calabresa",     estacao:"cozinha", nome:"Calabresa", preco:46, desc:"Acebolada, do jeito de boteco."},
+    {id:"pork-fries",    estacao:"cozinha", nome:"Pork fries", preco:48, desc:"Fritas com porco desfiado por cima, para dividir."},
+    {id:"provolone",     estacao:"cozinha", nome:"Provolone à milanesa", preco:42, desc:"Casquinha crocante e queijo puxando."},
+    {id:"bolinhos",      estacao:"cozinha", nome:"Bolinhos de costela", preco:44, desc:"Recheio generoso, fritos na hora."},
+    {id:"lanche-pernil", estacao:"cozinha", nome:"Lanche de pernil de estádio", preco:38, desc:"Pernil suculento no pão, clássico de arquibancada."},
+    {id:"pf",            estacao:"cozinha", nome:"PF do fim de semana", preco:42, desc:"Prato rotativo de sexta a domingo. O da semana a casa anuncia no balcão.", selo:"Sex a dom", seloClasse:"verde"}
   ];
   var porId = {};
   ITENS.forEach(function(i){ porId[i.id] = i; });
@@ -730,6 +760,16 @@
   function mapaSeguro(m){
     return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
   }
+  function mapaItensSeguro(m){
+    var limpo = {};
+    Object.keys(mapaSeguro(m)).forEach(function(id){
+      var q = m[id];
+      if (porId[id] && typeof q === "number" && isFinite(q) && q > 0){
+        limpo[id] = Math.min(99, Math.floor(q));
+      }
+    });
+    return limpo;
+  }
   function estadoNovo(n){
     var voce = novaPessoa("Você", false, []);
     return {
@@ -748,8 +788,8 @@
       return {
         id: p.id, nome: p.nome, especial: !!p.especial,
         cor: typeof p.cor === "string" ? p.cor : "#E94E9B",
-        carrinho: mapaSeguro(p.carrinho), obsItens: mapaSeguro(p.obsItens),
-        enviado: mapaSeguro(p.enviado),
+        carrinho: mapaItensSeguro(p.carrinho), obsItens: mapaSeguro(p.obsItens),
+        enviado: mapaItensSeguro(p.enviado),
         obsEnviadas: Array.isArray(p.obsEnviadas)
           ? p.obsEnviadas.filter(function(o){ return typeof o === "string"; }) : [],
         rodadas: typeof p.rodadas === "number" ? p.rodadas : 0
@@ -778,6 +818,7 @@
       divisoes: divisoes,
       ultimoPedido: (salvo.ultimoPedido && typeof salvo.ultimoPedido.nome === "string")
         ? {nome: salvo.ultimoPedido.nome, itens: salvo.ultimoPedido.itens || 0,
+           valor: typeof salvo.ultimoPedido.valor === "number" ? salvo.ultimoPedido.valor : null,
            hora: salvo.ultimoPedido.hora || ""} : null,
       garcom: (salvo.garcom && typeof salvo.garcom.motivo === "string")
         ? {motivo: salvo.garcom.motivo, hora: salvo.garcom.hora || ""} : null,
@@ -815,14 +856,44 @@
   function mesaToda(){ return pessoaPorId("mesa-toda"); }
   function pessoasReais(){ return estado.pessoas.filter(function(p){ return !p.especial; }); }
   function totalMesa(){ return estado.pessoas.reduce(function(s,p){ return s + totalDe(p.enviado); }, 0); }
+  function dinheiro(v){
+    return v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+  }
+  function valorDe(mapa){
+    return Object.keys(mapa).reduce(function(s,id){
+      return s + (porId[id] ? porId[id].preco * (mapa[id]||0) : 0);
+    }, 0);
+  }
+  function valorMesa(){
+    return estado.pessoas.reduce(function(s,p){ return s + valorDe(p.enviado); }, 0);
+  }
+  function parteCompartilhadaValor(pessoaId){
+    var mt = mesaToda(), soma = 0;
+    if (!mt) return 0;
+    Object.keys(mt.enviado).forEach(function(itemId){
+      var participantes = participantesDe(itemId);
+      if (participantes.indexOf(pessoaId) !== -1){
+        soma += porId[itemId].preco * mt.enviado[itemId] / participantes.length;
+      }
+    });
+    return soma;
+  }
+  function totalPessoaValor(p){
+    return valorDe(p.enviado) + (p.especial ? 0 : parteCompartilhadaValor(p.id));
+  }
   function inicial(p){ return p.especial ? "*" : p.nome.trim().charAt(0).toUpperCase(); }
   function avatarHtml(p){
     return '<span class="avatar" style="background:' + p.cor + '" aria-hidden="true">' + escapar(inicial(p)) + "</span>";
   }
   function metaPessoa(p){
     var itens = totalDe(p.enviado);
-    if (p.especial) return itens > 0 ? itens + (itens===1?" item":" itens") + " para dividir" : "Pedir junto, dividir depois";
-    if (itens > 0) return itens + (itens===1?" item pedido":" itens pedidos");
+    var valor = totalPessoaValor(p);
+    if (p.especial) return itens > 0
+      ? itens + (itens===1?" item":" itens") + " para dividir · " + dinheiro(valor)
+      : "Pedir junto, dividir depois";
+    if (valor > 0) return (itens > 0
+      ? itens + (itens===1?" item pedido":" itens pedidos")
+      : "Parte do compartilhado") + " · " + dinheiro(valor);
     return "Nada pedido ainda";
   }
   function horaAgora(){
@@ -853,15 +924,18 @@
     $$("[data-mesa-rotulo]").forEach(function(el){ el.textContent = fmtMesa(estado.mesa); });
     var total = totalMesa();
     $("#mesaTotal").textContent = total > 0
-      ? total + (total===1?" item pedido":" itens pedidos")
+      ? total + (total===1?" item":" itens") + " · " + dinheiro(valorMesa())
       : "";
     var badge = $("#verComandaBadge");
     badge.hidden = total === 0;
     badge.textContent = total;
     $("#verComandaSub").textContent = total > 0
-      ? total + (total===1?" item até agora":" itens até agora")
+      ? total + (total===1?" item":" itens") + " · " + dinheiro(valorMesa()) + " até agora"
       : "Tudo que já foi pedido";
-    $("#motivoFecharSub").textContent = "Na " + fmtMesa(estado.mesa);
+    $("#motivoFecharSub").textContent = total > 0
+      ? fmtMesa(estado.mesa) + " · " + dinheiro(valorMesa())
+      : "Na " + fmtMesa(estado.mesa);
+    pintarResumoFechar();
     $$(".mesa-btn").forEach(function(b){
       var sel = parseInt(b.dataset.mesa,10) === estado.mesa;
       b.classList.toggle("sel", sel);
@@ -881,6 +955,8 @@
       ap.classList.add("aberto");
       $("#avisoPedidoTexto").innerHTML =
         escapar(estado.ultimoPedido.itens + (estado.ultimoPedido.itens===1?" item":" itens") +
+          (typeof estado.ultimoPedido.valor === "number"
+            ? " · " + dinheiro(estado.ultimoPedido.valor) : "") +
           " · comanda de " + estado.ultimoPedido.nome) +
         "<small>" + escapar(fmtMesa(estado.mesa) + " · " + estado.ultimoPedido.hora) + "</small>";
     } else {
@@ -1000,7 +1076,8 @@
       card.innerHTML =
         '<div class="item-topo"><h3>' + item.nome + "</h3>" + selo + "</div>" +
         '<p class="desc">' + item.desc + "</p>" +
-        '<div class="item-rodape"><div class="passo-qtd">' +
+        '<div class="item-rodape"><span class="preco-item">' + dinheiro(item.preco) + "</span>" +
+        '<span class="subtotal-item"></span><div class="passo-qtd">' +
           '<button type="button" class="menos" aria-label="Tirar um ' + item.nome + '">−</button>' +
           '<span class="qtd" aria-live="polite">0</span>' +
           '<button type="button" class="mais" aria-label="Adicionar um ' + item.nome + '">+</button>' +
@@ -1030,6 +1107,8 @@
       if (!card) return;
       var q = p.carrinho[item.id] || 0;
       card.querySelector(".qtd").textContent = q;
+      card.querySelector(".subtotal-item").textContent =
+        q > 1 ? q + "x = " + dinheiro(item.preco * q) : "";
       card.querySelector(".menos").disabled = q === 0;
       card.classList.toggle("com-qtd", q > 0);
       var input = card.querySelector(".obs-item input");
@@ -1045,7 +1124,7 @@
     var p = ativa();
     var total = totalDe(p.carrinho);
     $("#barraTexto").textContent = total === 0 ? "Nenhum item ainda"
-      : total + (total===1?" item no pedido":" itens no pedido");
+      : total + (total===1?" item":" itens") + " · " + dinheiro(valorDe(p.carrinho));
     $("#barraSub").textContent = fmtMesa(estado.mesa) + " · " + p.nome;
     $("#btnVerPedido").disabled = total === 0;
   }
@@ -1059,7 +1138,9 @@
     $("#revLinhas").innerHTML = linhas.length ? linhas.map(function(item){
       var obs = (p.obsItens[item.id] || "").trim();
       return '<div class="linha-rev"><span class="nome">' + item.nome +
-        (obs ? "<small>" + escapar(obs) + "</small>" : "") + "</span>" +
+        "<small>" + dinheiro(item.preco) + " cada" +
+        (obs ? " · " + escapar(obs) : "") + "</small></span>" +
+        '<span class="preco-linha">' + dinheiro(item.preco * p.carrinho[item.id]) + "</span>" +
         '<div class="passo-qtd">' +
           '<button type="button" data-rev-menos="' + item.id + '" aria-label="Tirar um ' + item.nome + '">−</button>' +
           '<span class="qtd">' + p.carrinho[item.id] + "</span>" +
@@ -1072,7 +1153,13 @@
     $$("[data-rev-menos]").forEach(function(b){
       b.addEventListener("click", function(){ mudarQtd(b.dataset.revMenos, -1); });
     });
+    $("#revTotal").innerHTML = linhas.length
+      ? "<span>Subtotal</span><span class=\"valor\">" + dinheiro(valorDe(p.carrinho)) + "</span>"
+      : "";
     $("#btnEnviar").disabled = totalDe(p.carrinho) === 0;
+    $("#btnEnviar").textContent = linhas.length
+      ? "Enviar pedido · " + dinheiro(valorDe(p.carrinho))
+      : "Enviar pedido";
   }
   function enviarPedido(){
     var p = ativa();
@@ -1086,11 +1173,12 @@
     var obsGeral = $("#obsPedido").value.trim();
     if (obsGeral) p.obsEnviadas.push(obsGeral);
     p.rodadas += 1;
+    var valorPedido = valorDe(p.carrinho);
     p.carrinho = {};
     p.obsItens = {};
     estado.obsPedido = "";
     $("#obsPedido").value = "";
-    estado.ultimoPedido = {nome: p.nome, itens: itens, hora: horaAgora()};
+    estado.ultimoPedido = {nome: p.nome, itens: itens, valor: valorPedido, hora: horaAgora()};
     pintarCardapio();
     pintarComandas();
     pintarMesa();
@@ -1130,20 +1218,24 @@
     if (Math.abs(n - Math.round(n)) < 0.005) return String(Math.round(n));
     return n.toFixed(2).replace(/0$/, "").replace(".", ",");
   }
-  function linhasItens(mapa, rotuloQtd){
+  function linhasItens(mapa, rotuloQtd, valorItem){
     return ITENS.filter(function(i){ return (mapa[i.id]||0) > 0; }).map(function(item){
+      var valor = valorItem ? valorItem(item) : item.preco * mapa[item.id];
       return "<li><span class=\"q\">" + (rotuloQtd ? rotuloQtd(item) : mapa[item.id] + "x") +
-        "</span><span>" + item.nome + "</span></li>";
+        "</span><span>" + item.nome +
+        " <small>" + dinheiro(item.preco) + " cada</small></span>" +
+        '<span class="valor">' + dinheiro(valor) + "</span></li>";
     }).join("");
   }
-  function grupoHtml(p, extra){
-    var itens = totalDe(p.enviado);
+  function grupoHtml(p, extra, totalValor){
     var lista = linhasItens(p.enviado);
     var obs = p.obsEnviadas.length
       ? '<p class="obs">' + p.obsEnviadas.map(escapar).join("<br>") + "</p>" : "";
     return '<article class="grupo-comanda' + (p.especial?" especial":"") + '">' +
       '<div class="topo">' + avatarHtml(p) + "<strong>" + escapar(p.nome) + "</strong>" +
-      '<span class="total-tag">' + itens + (itens===1?" item":" itens") + "</span></div>" +
+      '<span class="total-tag">' +
+      dinheiro(typeof totalValor === "number" ? totalValor : valorDe(p.enviado)) +
+      "</span></div>" +
       (lista ? "<ul>" + lista + "</ul>" : '<p class="vazio">Nada pedido ainda.</p>') +
       obs + (extra || "") + "</article>";
   }
@@ -1154,7 +1246,7 @@
   }
   function pintarComanda(){
     var total = totalMesa();
-    var opcoes = [{id:"mesa-inteira", nome:"Mesa inteira", sub: fmtMesa(estado.mesa) + " toda", itens: total, cor:"#2E2118", especial:false}]
+    var opcoes = [{id:"mesa-inteira", nome:"Mesa inteira", sub: fmtMesa(estado.mesa) + " toda" + (total > 0 ? " · " + dinheiro(valorMesa()) : ""), itens: total, cor:"#2E2118", especial:false}]
       .concat(estado.pessoas.map(function(p){
         return {id:p.id, nome:p.nome, sub: metaPessoa(p), itens: totalDe(p.enviado), cor:p.cor, especial:p.especial, pessoa:p};
       }));
@@ -1177,7 +1269,12 @@
 
     var detalhe = $("#detalheComanda");
     if (estado.comandaVista === "mesa-inteira"){
-      var html = estado.pessoas.map(function(p){ return grupoHtml(p); }).join("");
+      var html = total > 0
+        ? '<div class="total-mesa-box"><span>Total da mesa<small>' +
+          total + (total===1?" item":" itens") + " · preços de demonstração</small></span>" +
+          '<span class="valor">' + dinheiro(valorMesa()) + "</span></div>"
+        : "";
+      html += estado.pessoas.map(function(p){ return grupoHtml(p); }).join("");
       var mt = mesaToda();
       var compartilhados = ITENS.filter(function(i){ return (mt.enviado[i.id]||0) > 0; });
       if (compartilhados.length && pessoasReais().length > 1){
@@ -1186,7 +1283,8 @@
           var qtd = mt.enviado[item.id];
           var participantes = participantesDe(item.id);
           return '<article class="item-dividir"><div class="topo">' +
-            '<span class="qtd-tag">' + qtd + "x</span><strong>" + item.nome + "</strong></div>" +
+            '<span class="qtd-tag">' + qtd + "x</span><strong>" + item.nome + "</strong>" +
+            '<span class="qtd-tag">' + dinheiro(item.preco * qtd) + "</span></div>" +
             '<p class="entre-rotulo">Dividir entre</p><div class="toggles-pessoas">' +
             pessoasReais().map(function(p){
               var dentro = participantes.indexOf(p.id) !== -1;
@@ -1196,16 +1294,19 @@
                 avatarHtml(p) + escapar(p.nome) + "</button>";
             }).join("") + "</div>" +
             '<p class="resultado">Cada um fica com ' + fracao(qtd, participantes.length) +
-            " deste item</p></article>";
+            " deste item · " + dinheiro(item.preco * qtd / participantes.length) +
+            " para cada um</p></article>";
         }).join("");
+      }
+      if (compartilhados.length){
+        html += '<h3 class="secao-titulo" style="font-size:1.15rem;margin:22px 0 12px">Total por pessoa</h3>';
         html += pessoasReais().map(function(p){
-          var proprios = totalDe(p.enviado);
-          var parte = parteCompartilhada(p.id);
           return '<article class="grupo-comanda"><div class="topo">' + avatarHtml(p) +
             "<strong>" + escapar(p.nome) + '</strong><span class="total-tag">' +
-            fmtEquiv(proprios + parte) + " itens no total</span></div>" +
-            '<p class="obs">' + proprios + (proprios===1?" item próprio":" itens próprios") +
-            " + " + fmtEquiv(parte) + " do compartilhado</p></article>";
+            dinheiro(totalPessoaValor(p)) + "</span></div>" +
+            '<p class="obs">Itens próprios ' + dinheiro(valorDe(p.enviado)) +
+            " + parte do compartilhado " + dinheiro(parteCompartilhadaValor(p.id)) +
+            "</p></article>";
         }).join("");
       }
       detalhe.innerHTML = html;
@@ -1224,11 +1325,26 @@
             return participantes.indexOf(p.id) !== -1
               ? fracao(mesaToda().enviado[item.id], participantes.length)
               : "0";
+          }, function(item){
+            var participantes = participantesDe(item.id);
+            return participantes.indexOf(p.id) !== -1
+              ? item.preco * mesaToda().enviado[item.id] / participantes.length
+              : 0;
           }) + "</ul>" +
-          '<p class="obs">Sua parte do compartilhado: ' + fmtEquiv(parteCompartilhada(p.id)) + " itens</p>";
+          '<p class="obs">Itens próprios ' + dinheiro(valorDe(p.enviado)) +
+          " + sua parte do compartilhado " + dinheiro(parteCompartilhadaValor(p.id)) +
+          " = " + dinheiro(totalPessoaValor(p)) + "</p>";
       }
-      detalhe.innerHTML = grupoHtml(p, extra);
+      if (p.especial && totalDe(p.enviado) > 0){
+        extra = '<p class="campo-rotulo">Parte de cada um</p><ul>' +
+          pessoasReais().map(function(r){
+            return "<li><span>" + escapar(r.nome) + '</span><span class="valor">' +
+              dinheiro(parteCompartilhadaValor(r.id)) + "</span></li>";
+          }).join("") + "</ul>";
+      }
+      detalhe.innerHTML = grupoHtml(p, extra, totalPessoaValor(p));
     }
+    pintarResumoFechar();
     salvarMesa();
   }
   function alternarParticipante(itemId, pessoaId){
@@ -1242,6 +1358,30 @@
     }
     estado.divisoes[itemId] = atuais;
     pintarComanda();
+  }
+
+  function pintarResumoFechar(){
+    var caixa = $("#resumoFechar");
+    if (!caixa) return;
+    var total = totalMesa();
+    var html = "<h3>Conta até agora · " + escapar(fmtMesa(estado.mesa)) + "</h3>";
+    if (total === 0){
+      html += '<div class="linha"><span>Nada pedido ainda</span><span>' +
+        dinheiro(0) + "</span></div>";
+    } else {
+      html += pessoasReais().map(function(p){
+        var parte = parteCompartilhadaValor(p.id);
+        return '<div class="linha"><span>' + escapar(p.nome) +
+          (parte > 0
+            ? "<small>próprios " + dinheiro(valorDe(p.enviado)) +
+              " + compartilhado " + dinheiro(parte) + "</small>"
+            : "") +
+          "</span><span>" + dinheiro(totalPessoaValor(p)) + "</span></div>";
+      }).join("");
+      html += '<div class="linha total"><span>Total da mesa</span><span>' +
+        dinheiro(valorMesa()) + "</span></div>";
+    }
+    caixa.innerHTML = html;
   }
 
   /* ----- chamar garçom ----- */
@@ -1326,8 +1466,8 @@
     estado.ultimoPedido = null;
     pintarAvisos();
   });
-  $("#btnChamarGarcom").addEventListener("click", function(){ abrirFolha("#veuGarcom"); });
-  $("#btnComandaGarcom").addEventListener("click", function(){ abrirFolha("#veuGarcom"); });
+  $("#btnChamarGarcom").addEventListener("click", function(){ pintarResumoFechar(); abrirFolha("#veuGarcom"); });
+  $("#btnComandaGarcom").addEventListener("click", function(){ pintarResumoFechar(); abrirFolha("#veuGarcom"); });
   $("#btnCancelarGarcom").addEventListener("click", function(){ fecharFolha("#veuGarcom"); });
   $$("[data-motivo]").forEach(function(b){
     b.addEventListener("click", function(){ chamarGarcom(b.dataset.motivo); });
